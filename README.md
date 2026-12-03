@@ -71,7 +71,7 @@ laain-site/
 ## 라인메이트 사진
 
 - 원본은 `assets/mates/원본/`에 넣습니다(사이트에는 올라가지 않음).
-- 줄인 사진(가로 8:5, 960×600)을 `assets/mates/01.webp`, `02.webp` … 순서로 두고, `index.html`의 `matePhotos`에 있는 `data-count`를 장수로 바꿉니다. 0이면 사진 칸이 숨겨집니다.
+- 줄인 사진(가로 8:5, 960×600)을 `assets/mates/01.webp`, `02.webp` … 순서로 두고, `index.html`의 `matePhotos`에 있는 `data-count`를 장수로 바꿉니다. 0이면 사진 칸이 숨겨집니다. 순서를 바꾸거나 사진을 교체하면 `index.html`의 `.webp?v=2` 숫자도 하나 올립니다(예전 사진이 남아 보이는 것 방지).
 
 ## 다음 작업 (예정)
 

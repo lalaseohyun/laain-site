@@ -1276,7 +1276,7 @@ function initMap(){
   var stage=make('div','mates-stage',box), track=make('div','mates-track',stage), thumbs=make('div','mates-thumbs',box);
   function photo(i,alt,parent){
     var img=new Image(); img.loading='lazy'; img.alt=alt;
-    img.src='assets/mates/'+(i<9?'0':'')+(i+1)+'.webp'; parent.appendChild(img);
+    img.src='assets/mates/'+(i<9?'0':'')+(i+1)+'.webp?v=2'; parent.appendChild(img);
   }
   function button(cls,label,parent,fn){
     var b=make('button',cls,parent); b.type='button'; b.setAttribute('aria-label',label);
