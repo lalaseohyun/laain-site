@@ -324,7 +324,7 @@ section.block{padding:88px 0;}
 
 /* ===== 라인에게 한 마디 (왼쪽 후기 / 오른쪽 방명록) ===== */
 .reviews{flex:1;display:flex;flex-direction:column;gap:14px;}
-.review{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 22px 14px;}
+.review{flex:0 1 auto;display:flex;flex-direction:column;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 22px 14px;}
 .review blockquote{min-height:64px;font-size:16px;line-height:32px;background:repeating-linear-gradient(transparent 0 31px,var(--line-soft) 31px 32px);}
 .review figcaption{min-height:24px;margin-top:10px;font-size:13.5px;color:var(--muted);text-align:right;}
 @font-face{font-family:'Galmuri14';src:url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri14.woff2') format('woff2');font-display:swap;}
@@ -926,12 +926,8 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
     <div class="two-track">
       <div class="track">
         <div class="track-head"><h3>라인의 교육·서비스 후기</h3></div>
-        <!-- 후기 넣는 곳: blockquote 에 후기, figcaption 에 남긴 분(예: 어느 교육 참여자) -->
+        <!-- 후기 넣는 곳: 한 건이 figure 한 줄. 더 넣을 때는 아래 줄을 복사해서 늘리기. blockquote 에 후기, figcaption 에 남긴 분(예: 어느 교육 참여자) -->
         <div class="reviews">
-          <figure class="review"><blockquote>후기를 취합하고 있습니다.<br>의견 보내주세요!</blockquote><figcaption></figcaption></figure>
-          <figure class="review"><blockquote>후기를 취합하고 있습니다.<br>의견 보내주세요!</blockquote><figcaption></figcaption></figure>
-          <figure class="review"><blockquote>후기를 취합하고 있습니다.<br>의견 보내주세요!</blockquote><figcaption></figcaption></figure>
-          <figure class="review"><blockquote>후기를 취합하고 있습니다.<br>의견 보내주세요!</blockquote><figcaption></figcaption></figure>
           <figure class="review"><blockquote>후기를 취합하고 있습니다.<br>의견 보내주세요!</blockquote><figcaption></figcaption></figure>
         </div>
       </div>
