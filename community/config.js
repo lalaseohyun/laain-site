@@ -7,10 +7,10 @@
    ▶ 멤버를 바꾸면 firestore.rules 의 명단도 똑같이 바꿔야 합니다.
    ============================================================= */
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: ''
+  apiKey: 'AIzaSyAfxQBfM25Lyr3AshtsuGqqFm4795qaIFg',
+  authDomain: 'laain-home.firebaseapp.com',
+  projectId: 'laain-home',
+  appId: '1:138791166846:web:e1eb5c6aceb06204b9492f'
 };
 
 export const MEMBERS = [
