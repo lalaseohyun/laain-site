@@ -42,6 +42,14 @@ laain-site/
 | strategy | 비전·미션·전략 수립 |
 | youth | 미래세대·청년 참여 |
 
+## 라인 시시콜콜 · 라인에게 한 마디
+
+- 멤버 글쓰기와 한 마디 확인: `laain.kr/member.html`
+- 한 마디 바로가기(QR용): `laain.kr/#hello`
+- 코드는 `community/` 폴더. 글은 Firebase에 저장됩니다.
+- 멤버를 바꿀 때는 `community/config.js`, `community/firestore.rules`, Firebase 콘솔의 사용자 세 곳을 같이 바꿉니다.
+- 비밀번호는 Firebase 콘솔에만 있습니다. 이 폴더에는 적지 마세요.
+
 ## 다음 작업 (예정)
 
 - 홈 / 사업소개 페이지 분리

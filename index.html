@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
 
+<link rel="stylesheet" href="community/community.css">
+
 <style>
 :root{
   --primary:#3A3A38;
@@ -270,19 +272,29 @@ section.block{padding:88px 0;}
 .partner-stats .stat-div{width:1px;height:48px;background:var(--border);}
 .stat-asof{font-size:13px;color:var(--muted);margin-top:8px;}
 
-/* ===== 인스타그램 ===== */
+/* ===== 라인의 요즘 이야기 (왼쪽 인스타그램 / 오른쪽 시시콜콜) ===== */
 .insta-sec{background:var(--surface);}
-.insta-body{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;}
+.two-track{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+.track{display:flex;flex-direction:column;min-width:0;}
+.track-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px;}
+.track-head h3{font-family:var(--title);font-weight:700;font-size:21px;letter-spacing:-0.01em;}
+.track-head a{font-family:var(--title-m);font-weight:500;font-size:14px;color:var(--muted);}
+.track-head a:hover{color:var(--primary);}
 .insta-feed{container-type:inline-size;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff;}
 .insta-feed iframe{display:block;width:100%;border:none;height:calc(66.67cqw + 158px);}
-.insta-text .sec-head{margin-bottom:30px;}
-.insta-btn{
-  display:inline-block;font-family:var(--title-m);font-weight:500;font-size:15px;
-  background:var(--primary);color:var(--soft);padding:14px 26px;border-radius:10px;transition:transform .15s;
-}
-.insta-btn:hover{transform:translateY(-2px);}
+.feed-box{position:relative;flex:1;min-height:500px;border-radius:14px;background:var(--bg);border:1px solid var(--border);overflow:hidden;}
+.feed-scroll{position:absolute;inset:0;overflow-y:auto;padding:14px;}
 @media(max-width:520px){.insta-feed iframe{height:calc(66.67cqw + 148px);}}
-@media(max-width:880px){.insta-body{grid-template-columns:minmax(0,1fr);gap:34px;}.insta-text{order:-1;}}
+@media(max-width:880px){.two-track{grid-template-columns:minmax(0,1fr);gap:48px;}.feed-box{flex:none;height:540px;}}
+
+/* ===== 라인에게 한 마디 ===== */
+.note-form{display:grid;grid-template-columns:180px 1fr auto;gap:10px;}
+.note-form .trap{position:absolute;left:-9999px;}
+.note-guide{font-size:13px;color:var(--muted);margin-top:12px;}
+#noteWall{margin-top:22px;}
+#noteWall .list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:880px){#noteWall .list{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){.note-form{grid-template-columns:1fr;}#noteWall .list{grid-template-columns:1fr;}}
 
 /* ===== cta / footer ===== */
 .cta{background:var(--primary);color:#fff;padding:74px 0;}
@@ -753,21 +765,47 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   </div>
 </section>
 
-<!-- 인스타그램 : 공식 임베드라 새 게시물이 자동으로 반영됩니다 (최근 6개) -->
+<!-- 라인의 요즘 이야기 : 왼쪽은 인스타그램 공식 임베드(최근 6개 자동), 오른쪽은 멤버가 member.html 에서 쓰는 글 -->
 <section class="block insta-sec" id="insta">
-  <div class="wrap insta-body">
-    <div class="insta-feed reveal">
-      <iframe id="instaFrame" src="https://www.instagram.com/laain.kr/embed/" title="라인교육연구소 인스타그램 최근 게시물" loading="lazy" scrolling="no"></iframe>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="top-dot"></div>
+      <h2>라인의 요즘 이야기</h2>
+      <div class="underline"></div>
     </div>
-    <div class="insta-text reveal">
-      <div class="sec-head">
-        <div class="top-dot"></div>
-        <h2>라인의 요즘 이야기</h2>
-        <div class="underline"></div>
-        <p class="desc">현장에서 만난 사람들과 배움의 순간을<br class="pc"> 인스타그램에 기록합니다.</p>
+    <div class="two-track">
+      <div class="track">
+        <div class="track-head"><h3>인스타그램 소식</h3><a href="https://www.instagram.com/laain.kr" target="_blank" rel="noopener">@laain.kr 보러 가기</a></div>
+        <div class="insta-feed">
+          <iframe src="https://www.instagram.com/laain.kr/embed/" title="라인교육연구소 인스타그램 최근 게시물" loading="lazy" scrolling="no"></iframe>
+        </div>
       </div>
-      <a class="insta-btn" href="https://www.instagram.com/laain.kr" target="_blank" rel="noopener">인스타그램 @laain.kr 보러 가기</a>
+      <div class="track">
+        <div class="track-head"><h3>라인 시시콜콜</h3><a href="member.html">멤버 글쓰기</a></div>
+        <div class="feed-box"><div class="feed-scroll" id="feed" tabindex="0" role="region" aria-label="라인 시시콜콜"><p class="list-msg">불러오는 중…</p></div></div>
+      </div>
     </div>
+  </div>
+</section>
+
+<!-- 라인에게 한 마디 : 누구나 남기고, 멤버가 member.html 에서 공개를 누르면 보임. QR 주소는 laain.kr/#hello -->
+<section class="block" id="hello">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="top-dot"></div>
+      <h2>라인에게 한 마디</h2>
+      <div class="underline"></div>
+      <p class="desc">교육 후기, 응원, 궁금했던 이야기까지.<br>하고 싶은 말을 편하게 남겨주세요.</p>
+    </div>
+    <form class="note-form" id="noteForm">
+      <input class="c-input" name="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off">
+      <input class="c-input" name="note" maxlength="100" placeholder="하고 싶은 말 한 줄 (100자까지)" aria-label="하고 싶은 말" autocomplete="off">
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="c-btn" type="submit">남기기</button>
+    </form>
+    <p class="note-guide">라인 멤버가 확인한 뒤 공개됩니다. 실명이나 연락처는 적지 말아주세요. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침</a></p>
+    <p class="c-status" id="noteStatus" role="status"></p>
+    <div id="noteWall"><p class="list-msg">불러오는 중…</p></div>
   </div>
 </section>
 
@@ -1133,5 +1171,6 @@ function initMap(){
   }
 })();
 </script>
+<script type="module" src="community/community.js"></script>
 </body>
 </html>

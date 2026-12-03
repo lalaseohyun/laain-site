@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>라인 멤버 글쓰기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="community/community.css">
+<style>
+body{word-break:keep-all;}
+.wrap{max-width:640px;padding:0 20px;}
+header{background:var(--bg);border-bottom:1px solid var(--line-soft);}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;}
+header img{height:36px;display:block;}
+header a:last-child{font-family:var(--title-m);font-weight:500;font-size:14px;color:var(--muted);}
+main.wrap{padding-top:40px;padding-bottom:90px;}
+h1{font-family:var(--title);font-weight:700;font-size:26px;letter-spacing:-.02em;line-height:1.35;}
+h2{font-family:var(--title);font-weight:700;font-size:20px;margin:52px 0 16px;}
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 18px;border:none;}
+.who label{cursor:pointer;text-align:center;font-family:var(--title-m);font-weight:500;font-size:15px;}
+.who input{position:absolute;opacity:0;}
+.who .avatar{display:block;width:100%;max-width:84px;height:auto;aspect-ratio:1;margin:0 auto 8px;border:3px solid transparent;}
+.who input:checked + .avatar{border-color:var(--accent);}
+.who input:focus-visible + .avatar{outline:2px solid var(--primary);outline-offset:2px;}
+#loginForm .c-btn{width:100%;margin:12px 0;}
+.hello{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;}
+.compose{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.compose textarea{min-height:130px;resize:vertical;line-height:1.7;}
+.preview{position:relative;margin-top:12px;}
+.preview img{display:block;width:100%;max-height:360px;object-fit:contain;background:var(--bg);border-radius:10px;}
+.preview button{position:absolute;top:10px;right:10px;}
+.compose-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 6px;}
+#photo{position:absolute;opacity:0;pointer-events:none;}
+#photo:focus-visible + label{outline:2px solid var(--primary);outline-offset:2px;}
+#pending .note-card + .note-card,#notes .note-card + .note-card{margin-top:12px;}
+#pending .note-card,#notes .note-card{border:1px solid var(--border);}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="index.html"><img src="assets/logo.png" alt="라인교육연구소 홈"></a>
+  <a href="index.html#insta">← 홈으로</a>
+</div></header>
+
+<main class="wrap">
+  <p class="list-msg" id="loading">불러오는 중…</p>
+
+  <section id="loginView" hidden>
+    <h1>라인 멤버 글쓰기</h1>
+    <form id="loginForm">
+      <fieldset class="who" id="who" aria-label="닉네임"></fieldset>
+      <input class="c-input" type="password" id="pw" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password">
+      <button class="c-btn" type="submit">들어가기</button>
+      <p class="c-status" id="loginStatus" role="status"></p>
+    </form>
+  </section>
+
+  <section id="memberView" hidden>
+    <div class="hello">
+      <h1 id="helloName"></h1>
+      <button class="c-btn line small" type="button" id="logout">나가기</button>
+    </div>
+
+    <form class="compose" id="postForm">
+      <textarea class="c-input" id="text" maxlength="2000" placeholder="오늘은 어떤 일이 있었나요?" aria-label="내용"></textarea>
+      <div class="preview" id="preview" hidden>
+        <img alt="올릴 사진 미리보기">
+        <button class="c-btn line small" type="button" id="dropPhoto">사진 빼기</button>
+      </div>
+      <div class="compose-row">
+        <span>
+          <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+          <label class="c-btn line" for="photo" id="photoLabel">사진 넣기</label>
+        </span>
+        <button class="c-btn" type="submit">올리기</button>
+      </div>
+      <p class="c-status" id="postStatus" role="status"></p>
+    </form>
+
+    <h2>확인을 기다리는 한 마디</h2>
+    <div id="pending"></div>
+
+    <h2>라인 시시콜콜</h2>
+    <div id="posts"></div>
+
+    <h2>공개된 한 마디</h2>
+    <div id="notes"></div>
+  </section>
+</main>
+<script type="module" src="community/member.js"></script>
+</body>
+</html>

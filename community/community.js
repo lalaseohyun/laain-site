@@ -1,0 +1,82 @@
+/* 메인 페이지: 라인 시시콜콜(읽기) + 라인에게 한 마디(쓰기·읽기) */
+import { pager, postCard, clamp, noteCard } from './ui.js';
+
+const feed = document.getElementById('feed');
+const wall = document.getElementById('noteWall');
+const form = document.getElementById('noteForm');
+const status = document.getElementById('noteStatus');
+let backend;
+const api = () => backend = backend || import('./backend.js');
+
+/* 화면 가까이 왔을 때만 불러와서 첫 화면 속도에 영향이 없게 함 */
+function near(target, run) {
+  const io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); }
+  }, { rootMargin: '500px' });
+  io.observe(target);
+}
+async function start(box, fn) {
+  try {
+    const b = await api();
+    if (!b.ready) { box.querySelector('.list-msg').textContent = '곧 문을 엽니다.'; return; }
+    fn(b);
+  } catch (e) {
+    console.error(e);
+    box.querySelector('.list-msg').textContent = '지금은 불러올 수 없어요. 잠시 후 다시 시도해 주세요.';
+  }
+}
+
+near(feed, () => start(feed, b => pager({
+  box: feed, load: b.listPosts, size: 5, empty: '아직 올라온 이야기가 없어요.',
+  render: (p, list) => { const c = postCard(p); list.append(c); clamp(c); }
+})));
+near(wall, () => start(wall, b => pager({
+  box: wall, load: b.listNotes, size: 9, empty: '첫 번째 한 마디를 남겨주세요.',
+  render: (n, list) => list.append(noteCard(n))
+})));
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = form.elements, btn = form.querySelector('button');
+  const name = f.nick.value.trim(), text = f.note.value.trim();
+  const say = (t, ok) => { status.textContent = t; status.classList.toggle('ok', !!ok); };
+  if (!name || !text) { say('닉네임과 하고 싶은 말을 모두 적어주세요.'); (name ? f.note : f.nick).focus(); return; }
+  const thanks = () => { form.reset(); say('고맙습니다! 확인한 뒤 이곳에 올려드릴게요.', true); };
+  if (f.website.value) { thanks(); return; }          /* 자동 광고 프로그램이 채우는 숨은 칸 */
+  btn.disabled = true; say('남기는 중…');
+  try {
+    const b = await api();
+    if (!b.ready) throw new Error('not configured');
+    await b.sendNote(name, text);
+    thanks();
+    notify(b);
+  } catch (err) {
+    console.error(err);
+    say('남기지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }
+  btn.disabled = false;
+});
+
+/* 멤버에게 '새 글 도착' 메일. 협업 문의와 같은 메일함을 쓰고, 글 내용은 보내지 않음 */
+async function notify(b) {
+  const key = document.querySelector('#inquiryForm [name=access_key]');
+  if (!key || !(await b.claimNotify())) return;
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      access_key: key.value,
+      subject: '[라인 홈페이지] 새 한 마디가 도착했어요',
+      from_name: '라인교육연구소 홈페이지',
+      message: '확인하고 공개해 주세요: https://laain.kr/member.html\n(이 알림은 12시간에 한 번만 보냅니다)'
+    })
+  }).catch(() => {});
+}
+
+/* laain.kr/#hello (QR) 처럼 바로 찾아온 경우: 다 뜬 뒤에 그 자리로 한 번 더 맞춤 */
+function landOnHash() {
+  const t = /^#[\w-]+$/.test(location.hash) && document.querySelector(location.hash);
+  if (t) t.scrollIntoView({ behavior: 'instant' });
+}
+if (document.readyState === 'complete') landOnHash();
+else addEventListener('load', landOnHash);

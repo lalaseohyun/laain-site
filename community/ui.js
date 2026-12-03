@@ -1,0 +1,87 @@
+/* 글 카드 모양 (메인 페이지와 멤버 페이지가 함께 씀). 내용은 항상 글자로만 넣습니다 */
+import { MEMBERS } from './config.js';
+
+export function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+export function timeAgo(d) {
+  const s = (Date.now() - d) / 1000;
+  if (s < 60) return '방금 전';
+  if (s < 3600) return Math.floor(s / 60) + '분 전';
+  if (s < 86400) return Math.floor(s / 3600) + '시간 전';
+  if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
+  return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+}
+export function button(text, cls, onClick) {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  b.addEventListener('click', () => onClick(b));
+  return b;
+}
+/* 시시콜콜 글 하나: 프로필 사진 · 닉네임 · 시간 / 내용 / 큰 사진 */
+export function postCard(p, action) {
+  const card = el('article', 'post');
+  const head = el('div', 'post-head');
+  const m = MEMBERS.find(x => x.name === p.author);
+  if (m) {
+    const av = el('img', 'avatar');
+    av.src = m.photo; av.alt = '';
+    head.append(av);
+  }
+  const who = el('div', 'post-who');
+  who.append(el('b', '', p.author), el('time', '', timeAgo(p.createdAt)));
+  head.append(who);
+  if (action) head.append(action);
+  const text = el('p', 'post-text', p.text);
+  card.append(head, text);
+  if (p.photo && p.photo.startsWith('data:image/')) {
+    const img = el('img', 'post-photo');
+    img.src = p.photo; img.alt = p.author + '님이 올린 사진';
+    card.append(img);
+  }
+  return card;
+}
+/* 글이 길면 5줄까지만 보이고 '더 보기' (화면에 붙인 뒤에 불러야 함) */
+export function clamp(card) {
+  const t = card.querySelector('.post-text');
+  t.classList.add('clamp');
+  if (t.scrollHeight <= t.clientHeight + 2) { t.classList.remove('clamp'); return; }
+  t.after(button('더 보기', 'text-btn', b => { t.classList.remove('clamp'); b.remove(); }));
+}
+export function noteCard(n, ...actions) {
+  const c = el('div', 'note-card');
+  c.append(el('p', '', n.text), el('span', 'note-by', n.name + ' · ' + timeAgo(n.createdAt)));
+  if (actions.length) {
+    const row = el('div', 'note-actions');
+    row.append(...actions);
+    c.append(row);
+  }
+  return c;
+}
+/* 목록 + '더 보기' 버튼 공통 처리 */
+export function pager({ box, load, size, render, empty }) {
+  let next = null, busy = false;
+  const list = el('div', 'list'), more = button('더 보기', 'more-btn', () => go()), msg = el('p', 'list-msg');
+  more.hidden = true;
+  box.replaceChildren(list, msg, more);
+  async function go() {
+    if (busy) return;
+    busy = true; more.disabled = true; msg.textContent = list.children.length ? '' : '불러오는 중…';
+    try {
+      const r = await load(size, next);
+      next = r.next;
+      r.items.forEach(x => render(x, list));
+      msg.textContent = list.children.length ? '' : empty;
+      more.hidden = !next;
+    } catch (e) {
+      console.error(e);
+      msg.textContent = '지금은 불러올 수 없어요. 잠시 후 다시 시도해 주세요.';
+      more.hidden = false;
+    }
+    busy = false; more.disabled = false;
+  }
+  return go();
+}
