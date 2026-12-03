@@ -6,8 +6,7 @@
 <title>라인교육연구소 · 의미있고 재미있는 배움이 일어나도록 돕습니다</title>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/SBAggroB/SBAggroB.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/SBAggroM/SBAggroM.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
 
 <style>
 :root{
@@ -25,8 +24,8 @@
   --foot-line:rgba(255,255,255,0.10);
   --foot-text:#A9A7A0;
   --foot-strong:#FFFFFF;
-  --title:'SBAggroB','Pretendard',sans-serif;
-  --title-m:'SBAggroM','Pretendard',sans-serif;
+  --title:'Paperlogy','Pretendard',sans-serif;
+  --title-m:'Paperlogy','Pretendard',sans-serif;
   --body:'KoPubWorld Dotum','Pretendard',-apple-system,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -59,7 +58,7 @@ header{
 .nav ul a{color:var(--muted);font-family:var(--title-m);font-weight:500;transition:color .2s;}
 .nav ul a:hover{color:var(--primary);}
 .nav-cta{
-  font-family:var(--title-m);font-size:14px;
+  font-family:var(--title-m);font-weight:500;font-size:14px;
   background:var(--primary);color:var(--soft);
   padding:10px 20px;border-radius:10px;transition:transform .15s;
 }
@@ -77,10 +76,10 @@ header{
   border:1px solid rgba(255,255,255,0.06);border-radius:50%;
 }
 .hero .wrap{position:relative;z-index:2;}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--accent);font-family:var(--title-m);margin-bottom:26px;letter-spacing:0.02em;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--accent);font-family:var(--title-m);font-weight:500;margin-bottom:26px;letter-spacing:0.02em;}
 .eyebrow .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;}
 .hero h1{
-  font-family:var(--title);font-size:clamp(32px,5vw,56px);line-height:1.28;
+  font-family:var(--title);font-weight:700;font-size:clamp(32px,5vw,56px);line-height:1.28;
   letter-spacing:-0.02em;color:#fff;margin-bottom:28px;
 }
 .hero h1 .hl{color:var(--accent);}
@@ -88,7 +87,7 @@ header{
 .hero p.lead strong{color:#fff;font-weight:500;}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px;}
 .hero-btn{
-  font-family:var(--title-m);font-size:15px;background:var(--accent);color:var(--primary);
+  font-family:var(--title-m);font-weight:500;font-size:15px;background:var(--accent);color:var(--primary);
   padding:14px 26px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;
   transition:transform .15s;
 }
@@ -104,10 +103,49 @@ header{
 section.block{padding:88px 0;}
 .sec-head{margin-bottom:46px;}
 .sec-head .top-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;margin-bottom:16px;}
-.sec-head h2{font-family:var(--title);font-size:clamp(26px,3.4vw,36px);letter-spacing:-0.02em;line-height:1.3;}
-.sec-head h2 .en{display:block;font-family:var(--title-m);font-size:15px;color:var(--muted);letter-spacing:0.04em;margin-bottom:10px;}
+.sec-head h2{font-family:var(--title);font-weight:700;font-size:clamp(26px,3.4vw,36px);letter-spacing:-0.02em;line-height:1.3;}
+.sec-head h2 .en{display:block;font-family:var(--title-m);font-weight:500;font-size:15px;color:var(--muted);letter-spacing:0.04em;margin-bottom:10px;}
 .sec-head .underline{width:44px;height:3px;background:var(--accent);margin-top:18px;}
 .sec-head p.desc{font-size:16px;color:var(--muted);margin-top:20px;max-width:660px;line-height:1.85;}
+.sec-head p.desc + p.desc{margin-top:12px;}
+
+/* ===== 라인스토리 ===== */
+.story-sec{background:var(--surface);}
+.story-body{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;}
+.story-photos .stage{
+  position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--soft);
+  display:flex;align-items:center;justify-content:center;
+}
+.story-photos .empty-logo{width:46%;opacity:.28;}
+.story-photos .slide{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transform:scale(1);transition:opacity 1.2s ease,transform 0s 1.2s;
+}
+.story-photos .slide.on{opacity:1;transform:scale(1.07);transition:opacity 1.2s ease,transform 7s linear;}
+.story-dots{display:flex;justify-content:center;margin-top:10px;min-height:24px;}
+.story-dots button{width:24px;height:24px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.story-dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .2s;}
+.story-dots button.on::before{background:var(--accent);}
+.story-text p{font-size:16px;color:var(--muted);line-height:1.95;}
+.story-text p + p{margin-top:24px;}
+.story-text p.strong{color:var(--primary);font-weight:600;}
+.value-title{font-family:var(--title);font-weight:700;font-size:24px;letter-spacing:-0.01em;margin:76px 0 24px;}
+.value-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.value{background:var(--surface);padding:38px 36px;}
+.value h4{font-family:var(--title);font-weight:700;font-size:26px;line-height:1.35;letter-spacing:-0.01em;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin-bottom:20px;}
+.value h4 small{font-family:var(--title-m);font-weight:500;font-size:14px;letter-spacing:0;color:var(--muted);}
+.value p{font-size:18px;line-height:1.75;}
+.value.dark{background:var(--primary);color:#fff;}
+.value.dark h4{color:var(--accent);}
+.value.dark h4 small{color:rgba(255,255,255,0.72);}
+.value.soft{background:var(--soft);}
+.value.soft h4 small{color:#5e564a;}
+.value dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15px;line-height:1.7;}
+.value dt{font-family:var(--title);font-weight:700;}
+.value dd{color:#5e564a;}
+@media(max-width:880px){.story-body{grid-template-columns:1fr;gap:30px;}}
+@media(max-width:640px){.value-grid{grid-template-columns:1fr;}.value{padding:30px 24px;}.value-title{margin-top:56px;}}
+@media(prefers-reduced-motion:reduce){.story-photos .slide,.story-photos .slide.on{transform:none;transition:none;}}
 
 /* ===== focus areas (layer 1) ===== */
 .focus-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;}
@@ -121,15 +159,16 @@ section.block{padding:88px 0;}
   display:flex;flex-direction:column;
 }
 .focus-card .tag{
-  display:inline-block;font-family:var(--title-m);font-size:12px;
+  display:inline-block;font-family:var(--title-m);font-weight:500;font-size:12px;
   padding:4px 11px;border-radius:20px;margin-bottom:18px;letter-spacing:0.02em;
 }
-.lead-area .tag{background:var(--primary);color:var(--soft);}
+.lead-area .tag{background:var(--primary);color:var(--soft);align-self:flex-start;}
 .focus-card:not(.lead-area) .tag{background:#fff;border:1px solid var(--border);color:var(--muted);}
-.focus-card h3{font-family:var(--title-m);font-size:21px;letter-spacing:-0.01em;margin-bottom:12px;}
+.focus-card h3{font-family:var(--title-m);font-weight:500;font-size:21px;letter-spacing:-0.01em;margin-bottom:12px;}
 .lead-area h3{font-size:25px;}
 .focus-card p{font-size:14.5px;color:var(--muted);line-height:1.78;}
 .lead-area p{color:#5e564a;font-size:15.5px;}
+.lead-area p + p{margin-top:16px;}
 .lead-area .partners{
   margin-top:auto;padding-top:22px;font-size:13px;color:#7a705c;
   border-top:1px solid #EAD49A;line-height:1.7;
@@ -145,15 +184,15 @@ section.block{padding:88px 0;}
 .numbox{
   width:30px;height:30px;border-radius:6px;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
-  font-family:var(--title-m);font-size:15px;
+  font-family:var(--title-m);font-weight:500;font-size:15px;
   background:var(--primary);color:var(--soft);
 }
 .method:first-child .numbox{background:var(--accent);color:var(--primary);}
-.method h3{font-family:var(--title-m);font-size:19px;letter-spacing:-0.01em;}
+.method h3{font-family:var(--title-m);font-weight:500;font-size:19px;letter-spacing:-0.01em;}
 .method .summary{font-size:14.5px;color:var(--muted);margin-bottom:20px;line-height:1.75;}
 .case-btn{
   margin-top:4px;display:inline-flex;align-items:center;gap:7px;
-  font-family:var(--title-m);font-size:13.5px;color:var(--primary);
+  font-family:var(--title-m);font-weight:500;font-size:13.5px;color:var(--primary);
   background:transparent;border:1px solid var(--border);border-radius:8px;
   padding:9px 15px;cursor:pointer;transition:background .18s,border-color .18s;
 }
@@ -173,13 +212,13 @@ section.block{padding:88px 0;}
 }
 .case-item:first-child{border-top:none;}
 .case-item .yr{
-  flex-shrink:0;min-width:74px;font-family:var(--title-m);font-size:12px;
+  flex-shrink:0;min-width:74px;font-family:var(--title-m);font-weight:500;font-size:12px;
   color:#8a7320;background:var(--soft);border-radius:5px;padding:2px 8px;text-align:center;
 }
 .case-item .tt{color:var(--primary);flex:1;}
 .case-item .cl{color:var(--muted);font-size:12.5px;flex-shrink:0;}
 .flag{
-  position:absolute;top:20px;right:24px;font-family:var(--title-m);font-size:11px;
+  position:absolute;top:20px;right:24px;font-family:var(--title-m);font-weight:500;font-size:11px;
   background:var(--soft);color:#8a7320;padding:4px 10px;border-radius:0;
   border-left:3px solid var(--accent);
 }
@@ -205,19 +244,19 @@ section.block{padding:88px 0;}
   display:block;background:#ececec;
 }
 .member-info{padding:22px 22px 24px;display:flex;flex-direction:column;align-items:center;flex:1;}
-.member-card h3{font-family:var(--title-m);font-size:21px;letter-spacing:0.02em;margin-bottom:12px;}
+.member-card h3{font-family:var(--title-m);font-weight:500;font-size:21px;letter-spacing:0.02em;margin-bottom:12px;}
 .member-card .slogan{
   font-size:14.5px;color:#5e564a;line-height:1.6;min-height:44px;
   display:flex;align-items:center;justify-content:center;
 }
 .member-card .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px;}
 .member-card .tags span{
-  font-family:var(--title-m);font-size:11.5px;color:#8a7320;
+  font-family:var(--title-m);font-weight:500;font-size:11.5px;color:#8a7320;
   background:var(--soft);border-radius:20px;padding:3px 9px;line-height:1.5;
 }
 .member-card .mail{
   margin-top:18px;padding-top:16px;width:100%;border-top:1px solid var(--line-soft);
-  font-family:var(--title-m);font-size:13px;color:var(--muted);transition:color .18s;
+  font-family:var(--title-m);font-weight:500;font-size:13px;color:var(--muted);transition:color .18s;
 }
 .member-card .mail:hover{color:var(--primary);}
 
@@ -227,19 +266,19 @@ section.block{padding:88px 0;}
 .partners-body p{font-size:16px;color:var(--muted);line-height:1.95;margin-bottom:16px;}
 .partner-stats{display:flex;align-items:center;gap:34px;margin:36px 0 10px;flex-wrap:wrap;}
 .partner-stats .stat{display:flex;flex-direction:column;}
-.partner-stats .num{font-family:var(--title);font-size:clamp(34px,5vw,46px);color:var(--primary);line-height:1;}
-.partner-stats .num::after{content:'명';font-family:var(--title-m);font-size:16px;color:var(--muted);margin-left:3px;}
-.partner-stats .lab{font-family:var(--title-m);font-size:14px;color:var(--muted);margin-top:9px;}
+.partner-stats .num{font-family:var(--title);font-weight:700;font-size:clamp(34px,5vw,46px);color:var(--primary);line-height:1;}
+.partner-stats .num::after{content:'명';font-family:var(--title-m);font-weight:500;font-size:16px;color:var(--muted);margin-left:3px;}
+.partner-stats .lab{font-family:var(--title-m);font-weight:500;font-size:14px;color:var(--muted);margin-top:9px;}
 .partner-stats .stat-div{width:1px;height:48px;background:var(--border);}
 .stat-asof{font-size:13px;color:var(--muted);margin-top:8px;}
 
 /* ===== cta / footer ===== */
 .cta{background:var(--primary);color:#fff;padding:74px 0;}
 .cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;}
-.cta h2{font-family:var(--title);font-size:clamp(24px,3vw,34px);line-height:1.35;letter-spacing:-0.02em;}
+.cta h2{font-family:var(--title);font-weight:700;font-size:clamp(24px,3vw,34px);line-height:1.35;letter-spacing:-0.02em;}
 .cta h2 .hl{color:var(--accent);}
 .cta-btn{
-  font-family:var(--title-m);font-size:15px;background:var(--accent);color:var(--primary);
+  font-family:var(--title-m);font-weight:500;font-size:15px;background:var(--accent);color:var(--primary);
   padding:15px 30px;border-radius:10px;display:inline-flex;align-items:center;gap:9px;
   transition:transform .15s;
 }
@@ -251,8 +290,8 @@ footer{background:var(--foot);color:var(--foot-text);padding:64px 0 30px;}
 .footer-top{display:grid;grid-template-columns:1.1fr 1.3fr 1.3fr;gap:40px;align-items:start;}
 .footer-logo img{height:38px;width:auto;display:block;margin-bottom:14px;}
 .footer-tagline{font-size:13px;color:var(--foot-text);line-height:1.6;}
-.footer-col .label{font-family:var(--title);font-size:12px;color:var(--accent);letter-spacing:.03em;margin-bottom:10px;}
-.footer-col .company{color:var(--foot-strong);font-family:var(--title);font-size:15px;margin-bottom:12px;}
+.footer-col .label{font-family:var(--title);font-weight:700;font-size:12px;color:var(--accent);letter-spacing:.03em;margin-bottom:10px;}
+.footer-col .company{color:var(--foot-strong);font-family:var(--title);font-weight:700;font-size:15px;margin-bottom:12px;}
 .footer-col p{font-size:13.5px;line-height:1.9;}
 .footer-col .strong{color:var(--foot-strong);}
 .footer-col a{color:inherit;}
@@ -266,7 +305,7 @@ footer{background:var(--foot);color:var(--foot-text);padding:64px 0 30px;}
 @media(max-width:520px){footer{padding:48px 0 26px;}.footer-top{grid-template-columns:1fr;gap:26px;}.footer-bottom{flex-direction:column;align-items:flex-start;gap:12px;}}
 
 /* ===== 협업·견적 문의 (모달 폼) ===== */
-button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
+button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight:500;}
 
 .modal-overlay{
   position:fixed;inset:0;z-index:200;background:rgba(46,46,44,0.55);
@@ -287,11 +326,11 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
 }
 .modal-close:hover{background:var(--soft);color:var(--primary);}
 
-.inquiry-hello{font-family:var(--title-m);font-size:17px;color:var(--primary);line-height:1.6;margin-bottom:14px;padding-right:28px;}
+.inquiry-hello{font-family:var(--title-m);font-weight:500;font-size:17px;color:var(--primary);line-height:1.6;margin-bottom:14px;padding-right:28px;}
 .inquiry-guide{font-size:13px;color:var(--muted);margin-bottom:28px;}
 .req{color:#C55A11;font-weight:500;}
 .q{margin-bottom:26px;}
-.q-label{display:block;font-family:var(--title-m);font-size:15px;color:var(--primary);margin-bottom:8px;line-height:1.5;}
+.q-label{display:block;font-family:var(--title-m);font-weight:500;font-size:15px;color:var(--primary);margin-bottom:8px;line-height:1.5;}
 .q-help{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6;}
 .q input[type=text],.q input[type=tel],.q input[type=email],.q textarea{
   width:100%;font-family:var(--body);font-size:14px;color:var(--primary);
@@ -313,14 +352,14 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
 .tg input{display:none;}
 .file-input{font-size:13px;color:var(--muted);}
 .submit-btn{
-  font-family:var(--title-m);font-size:15px;background:var(--primary);color:var(--soft);
+  font-family:var(--title-m);font-weight:500;font-size:15px;background:var(--primary);color:var(--soft);
   border:none;border-radius:10px;padding:14px 30px;cursor:pointer;margin-top:8px;
   transition:transform .15s,background .2s;
 }
 .submit-btn:hover{transform:translateY(-1px);}
 .submit-btn:disabled{opacity:.6;cursor:not-allowed;}
 .inquiry-note{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.6;}
-.form-ok{color:#0F6E56;font-family:var(--title-m);}
+.form-ok{color:#0F6E56;font-family:var(--title-m);font-weight:500;}
 
 @media(max-width:520px){
   .modal{padding:32px 22px;}
@@ -368,13 +407,13 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
 .map-sec .legend{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;color:var(--muted);}
 .map-sec .legend .d{width:11px;height:11px;border-radius:50%;background:var(--accent);border:1.4px solid var(--primary);}
 .map-sec .region-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px 28px;min-height:300px;}
-.map-sec .rp-title{font-family:var(--title);font-size:19px;margin-bottom:18px;display:flex;align-items:baseline;gap:10px;}
+.map-sec .rp-title{font-family:var(--title);font-weight:700;font-size:19px;margin-bottom:18px;display:flex;align-items:baseline;gap:10px;}
 .map-sec .rp-cnt{font-family:var(--body);font-size:14px;font-weight:600;color:#8a7320;background:var(--soft);border-radius:6px;padding:2px 10px;}
 .map-sec .rp-empty{color:var(--muted);font-size:14px;}
 .map-sec .rp-list{list-style:none;display:flex;flex-direction:column;}
 .map-sec .rp-item{display:flex;flex-direction:column;gap:3px;padding:13px 0;border-top:1px solid var(--line-soft);}
 .map-sec .rp-item:first-child{border-top:none;}
-.map-sec .rp-org{font-family:var(--title);font-size:12px;color:#8a7320;letter-spacing:.01em;}
+.map-sec .rp-org{font-family:var(--title);font-weight:700;font-size:12px;color:#8a7320;letter-spacing:.01em;}
 .map-sec .rp-tt{font-size:14px;color:var(--primary);line-height:1.5;}
 .map-sec .rp-yr{font-size:12px;color:var(--muted);}
 .map-sec .rp-item.compact{gap:2px;padding:10px 0;}
@@ -382,7 +421,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
 .map-sec .rp-line .rp-tt{flex:1;}
 .map-sec .rp-line .rp-yr{flex-shrink:0;}
 .map-sec .rp-hint{color:var(--muted);font-size:13.5px;}
-.map-sec .rp-sido{font-family:var(--title);font-size:19px;color:var(--muted);font-weight:normal;}
+.map-sec .rp-sido{font-family:var(--title);font-weight:700;font-size:19px;color:var(--muted);}
 @media(max-width:780px){.map-sec .map-layout{grid-template-columns:1fr;gap:26px;}.map-sec .kr-map{max-width:340px;}}
 @media(max-width:520px){.map-sec{padding:60px 0;}}
 </style>
@@ -407,8 +446,59 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
 <section class="hero">
   <div class="wrap">
     <div class="eyebrow"><span class="dot"></span>LOCAL EDUCATION &amp; CONSULTING · since 2018</div>
-    <h1>참여를 설계하고<br><span class="hl">변화의 과정</span>을 만듭니다</h1>
-    <p class="lead">라인교육연구소는 <strong>사람과 사람 사이의 대화를 연결하고</strong>,<br>그 과정 속에서 <strong>의미있고 재미있는 배움</strong>이 일어나도록 설계합니다.</p>
+    <h1>참여를 설계하고,<br><span class="hl">변화의 과정</span>을 만듭니다.</h1>
+    <p class="lead">주식회사 라인교육연구소는 <strong>사람과 사람 사이의 대화를 연결하고</strong>,<br class="pc"> 그 과정 속에서 <strong>의미 있고 재미있는 배움</strong>이 일어나도록 설계합니다.</p>
+    <div class="hero-actions">
+      <a href="#methods" class="hero-btn">사업영역 보기</a>
+      <a href="#people" class="hero-btn ghost">수행사례 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 라인스토리 : 사진은 assets/story/ 폴더에 01.jpg ~ 10.jpg 로 넣으면 자동으로 돌아갑니다 -->
+<section class="block story-sec" id="story">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="top-dot"></div>
+      <h2><span class="en">OUR STORY</span>라인스토리</h2>
+      <div class="underline"></div>
+    </div>
+
+    <div class="story-body">
+      <div class="story-photos reveal" id="storyPhotos">
+        <div class="stage"><img class="empty-logo" src="assets/logo.png" alt=""></div>
+        <div class="story-dots"></div>
+      </div>
+      <div class="story-text reveal">
+        <p>2019년, 교육에 대한 생각이 닮은 세 사람이 모였습니다.<br class="pc"> 각자의 전문성을 살려 우리가 잘하는 일,<br class="pc"> 그리고 가치 있다고 생각하는 일을 함께해 보기로 했습니다.</p>
+        <p class="strong">라인(羅人)의 이름에는<br class="pc"> 모든 사람은 저마다의 강점과 잠재력을 가지고 있다는 믿음이 담겨 있습니다.</p>
+        <p>우리는 정해진 답을 가르치기보다<br class="pc"> 사람 안에 있는 생각과 경험, 동기와 가능성이<br class="pc"> 스스로 드러날 수 있도록 돕는 일을 중요하게 생각합니다.</p>
+      </div>
+    </div>
+
+    <h3 class="value-title reveal">라인의 철학과 가치</h3>
+    <div class="value-grid reveal">
+      <div class="value dark">
+        <h4>철학 <small>우리가 믿는 것</small></h4>
+        <p>춤추지 말고,<br>춤추게 하라.</p>
+      </div>
+      <div class="value">
+        <h4>미션 <small>우리가 하는 일</small></h4>
+        <p>의미 있고 재미있는 배움을<br>연구하고 설계합니다.</p>
+      </div>
+      <div class="value">
+        <h4>비전 <small>우리가 꿈꾸는 미래</small></h4>
+        <p>우리가 만나는 모든 공동체에<br>변화의 불꽃을 일으킵니다.</p>
+      </div>
+      <div class="value soft">
+        <h4>핵심가치 <small>우리가 지키는 약속</small></h4>
+        <dl>
+          <dt>공감</dt><dd>사람과 현장을 깊이 이해합니다.</dd>
+          <dt>최적화</dt><dd>목적과 대상에 맞는 최적의 과정을 설계합니다.</dd>
+          <dt>지속성</dt><dd>더 나은 방법을 찾기 위해 끊임없이 배우고 연구합니다.</dd>
+        </dl>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -419,38 +509,41 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
       <div class="top-dot"></div>
       <h2><span class="en">WHERE WE GO DEEP — 전문분야</span>라인이 깊이 쌓아온 전문분야</h2>
       <div class="underline"></div>
-      <p class="desc">라인은 다양한 현장에서 참여의 과정을 설계해왔습니다.<br>그중 농어촌·지역개발은 가장 오래, 가장 깊이 경험을 쌓아온 대표 전문분야입니다.<br>마을과 읍면, 주민과 행정, 현장과 정책 사이를 연결하며<br class="pc">각 분야의 맥락에 맞는 참여 구조와 실행 과정을 설계합니다.</p>
+      <p class="desc">라인이 가장 오랫동안 일해온 현장은 농어촌입니다.</p>
+      <p class="desc">마을 현장포럼부터 지역계획, 주민교육, 리빙랩, 실행사업까지 다양한 경험을 쌓아왔으며, 이를 바탕으로 지역혁신, 문화콘텐츠, 청년정책, 조직개발 등으로 전문성을 넓혀왔습니다.</p>
+      <p class="desc">주민, 공무원, 전문가, 기업, 중간지원조직 등 다양한 주체와 함께 일합니다.</p>
     </div>
 
     <div class="focus-grid">
       <div class="focus-card lead-area reveal">
         <span class="tag">01 · 대표 전문분야</span>
         <h3>농어촌·지역개발</h3>
-        <p>마을, 읍면, 농촌공간 재구조화, 취약지역, 주민자치, 공동학습회, 발전계획 수립까지 —<br>농어촌 현장의 전 단계를 참여형으로 설계·운영합니다.</p>
+        <p>마을만들기, 농촌공간 재구조화, 취약지역 생활여건개조, 농촌공간정비, 주민자치, 주민공동학습회, 읍면발전계획 수립까지</p>
+        <p>농어촌 정책과 현장에 대한 이해를 바탕으로 농어촌 지역개발의 다양한 단계를 참여형으로 기획하고 운영합니다.</p>
       </div>
 
       <div class="focus-card reveal">
         <span class="tag">02</span>
         <h3>지역혁신·리빙랩</h3>
-        <p>우리동네 생활실험, 탄소중립, 통합돌봄, 골목활성화, 디지털혁신까지 —<br>지역의 새로운 문제와 현안을 이해관계자의 참여와 실험으로 풀어갑니다.</p>
+        <p>우리동네 생활실험, 탄소중립, 통합돌봄, 골목 활성화, 디지털혁신 등 지역의 다양한 현안을 다룹니다. 문제를 직접 경험하는 사람들과 해결 방법을 찾고 현장에서 검증합니다.</p>
       </div>
 
       <div class="focus-card reveal">
         <span class="tag">03</span>
         <h3>지역자원·문화콘텐츠</h3>
-        <p>지역의 사람, 장소, 이야기, 산업, 관광자원을 발견하고<br class="pc">실행가능한 콘텐츠와 프로젝트로 연결합니다.</p>
+        <p>지역관광, 문화도시, 로컬브랜딩 등 지역의 고유한 자원과 이를 활용하는 사람들에게 주목합니다. 지역의 사람, 장소, 이야기를 새로운 콘텐츠와 사업으로 발전시킵니다.</p>
       </div>
 
       <div class="focus-card reveal">
         <span class="tag">04</span>
         <h3>청년·정책참여</h3>
-        <p>청년정책포럼, 청년참여단, 정책발굴 워크숍, 타운홀미팅까지 —<br>청년의 경험과 문제의식을 정책과 제안으로 연결합니다.</p>
+        <p>청년정책포럼, 청년정책참여단, 청년 네트워크 등 청년의 생활과 일, 지역 정착에 관한 다양한 의제를 다룹니다. 청년들이 직접 필요한 정책을 제안하고 새로운 시도를 할 수 있도록 돕습니다.</p>
       </div>
 
       <div class="focus-card reveal">
         <span class="tag">05</span>
         <h3>조직·기관 전략수립</h3>
-        <p>기업, 공공기관, 중간지원조직 등<br class="pc">비전·미션·역할·전략을 구성원과 함께 수립하고 내재화합니다.</p>
+        <p>기업, 공공기관, 중간지원조직의 역할과 방향을 함께 고민합니다. 구성원이 공감할 수 있는 비전과 미션, 현실적인 전략과제를 구체화합니다.</p>
       </div>
     </div>
   </div>
@@ -514,7 +607,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
       <div class="top-dot"></div>
       <h2><span class="en">WHAT WE DO — 사업영역</span>라인이 설계하고 운영하는 일</h2>
       <div class="underline"></div>
-      <p class="desc">라인은 목적과 대상에 따라 가장 적절한 참여 방식을 설계합니다.<br>회의와 워크숍, 교육과 양성, 리빙랩과 공론장까지 —<br class="pc">현장에 필요한 과정을 직접 기획하고 운영합니다.</p>
+      <p class="desc">라인은 목적과 대상에 따라 가장 적절한 참여 방식을 설계합니다.<br>회의와 워크숍, 교육과 양성, 리빙랩과 공론장까지 —<br class="pc"> 현장에 필요한 과정을 직접 기획하고 운영합니다.</p>
     </div>
 
         <div class="method-list">
@@ -527,21 +620,21 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
 
       <div class="method reveal" data-cat="workshop">
         <div class="row1"><span class="numbox">02</span><h3>주제별 회의·워크숍</h3></div>
-        <p class="summary">정책, 사업과제, 비전, 실행전략 등<br class="pc">함께 논의하고 결정해야 하는 의제를 구조화합니다.</p>
+        <p class="summary">정책, 사업과제, 비전, 실행전략 등<br class="pc"> 함께 논의하고 결정해야 하는 의제를 구조화합니다.</p>
         <button class="case-btn" type="button">주요 수행사례 보기 <span class="chev">▾</span></button>
         <div class="case-panel"></div>
       </div>
 
       <div class="method reveal" data-cat="education">
         <div class="row1"><span class="numbox">03</span><h3>교육·양성과정</h3></div>
-        <p class="summary">퍼실리테이터, 활동가, 실무자, 주민리더 등<br class="pc">현장에서 움직이는 사람을 키우는 교육과정을 운영합니다.</p>
+        <p class="summary">퍼실리테이터, 활동가, 실무자, 주민리더 등<br class="pc"> 현장에서 움직이는 사람을 키우는 교육과정을 운영합니다.</p>
         <button class="case-btn" type="button">주요 수행사례 보기 <span class="chev">▾</span></button>
         <div class="case-panel"></div>
       </div>
 
       <div class="method reveal" data-cat="forum">
         <div class="row1"><span class="numbox">04</span><h3>학술세미나/포럼/행사</h3></div>
-        <p class="summary">대토론회, 학술포럼, 타운홀미팅, 성과공유회 등<br class="pc">많은 사람이 참여하는 공론장과 행사를 기획·운영합니다.</p>
+        <p class="summary">대토론회, 학술포럼, 타운홀미팅, 성과공유회 등<br class="pc"> 많은 사람이 참여하는 공론장과 행사를 기획·운영합니다.</p>
         <button class="case-btn" type="button">주요 수행사례 보기 <span class="chev">▾</span></button>
         <div class="case-panel"></div>
       </div>
@@ -555,7 +648,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
 
       <div class="method reveal" data-cat="youth">
         <div class="row1"><span class="numbox">06</span><h3>미래세대·청년 참여</h3></div>
-        <p class="summary">아동·청소년·대학생·청년이 배우고 탐색하며,<br>자신의 경험을 정책·진로·프로젝트 제안으로<br class="pc">연결하는 과정을 운영합니다.</p>
+        <p class="summary">아동·청소년·대학생·청년이 배우고 탐색하며,<br>자신의 경험을 정책·진로·프로젝트 제안으로<br class="pc"> 연결하는 과정을 운영합니다.</p>
         <button class="case-btn" type="button">주요 수행사례 보기 <span class="chev">▾</span></button>
         <div class="case-panel"></div>
       </div>
@@ -573,8 +666,8 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);}
     </div>
 
     <div class="partners-body reveal">
-      <p>라인교육연구소는 핵심 멤버를 중심으로<br class="pc">프로젝트의 주제와 지역, 참여대상에 맞는 협력팀을 구성합니다.</p>
-      <p>전국의 전문가, 퍼실리테이터, 현장활동가와 함께하며<br>라인이 양성한 지역계획 퍼실리테이터 네트워크를 통해<br class="pc">현장의 대화와 실행을 연결합니다.</p>
+      <p>라인교육연구소는 핵심 멤버를 중심으로<br class="pc"> 프로젝트의 주제와 지역, 참여대상에 맞는 협력팀을 구성합니다.</p>
+      <p>전국의 전문가, 퍼실리테이터, 현장활동가와 함께하며<br>라인이 양성한 지역계획 퍼실리테이터 네트워크를 통해<br class="pc"> 현장의 대화와 실행을 연결합니다.</p>
 
       <div class="partner-stats">
         <div class="stat"><span class="num">575</span><span class="lab">누적 교육생</span></div>
@@ -871,6 +964,50 @@ function initMap(){
   var hq=document.querySelector('#people .dot.hq');
   if(hq){hq.classList.add('active'); showRegion(hq.dataset.city);}
 }
+
+/* ===== 라인스토리 사진 — assets/story/01.jpg ~ 10.jpg 중 있는 것만 차례로 보여줌 ===== */
+(function(){
+  var box=document.getElementById('storyPhotos');
+  if(!box) return;
+  var MAX=10, HOLD=4500, EXT=['jpg','jpeg','png','JPG'];
+  var stage=box.querySelector('.stage'), dots=box.querySelector('.story-dots');
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slides=[], cur=0, timer=null;
+
+  function play(){
+    clearTimeout(timer);
+    if(!still&&slides.length>1) timer=setTimeout(function(){show((cur+1)%slides.length);},HOLD);
+  }
+  function show(i){
+    cur=i;
+    slides.forEach(function(el,k){el.classList.toggle('on',k===i);});
+    [].forEach.call(dots.children,function(b,k){b.classList.toggle('on',k===i);});
+    play();
+  }
+  function add(img,n){
+    var i=slides.length;
+    img.className='slide'; img.alt='라인교육연구소 활동 사진 '+n;
+    stage.appendChild(img); slides.push(img);
+    var b=document.createElement('button');
+    b.type='button'; b.setAttribute('aria-label',(i+1)+'번째 사진 보기');
+    b.addEventListener('click',function(){show(i);});
+    dots.appendChild(b);
+    dots.style.visibility=slides.length>1?'visible':'hidden';
+    if(i===0){var logo=stage.querySelector('.empty-logo'); if(logo) logo.remove(); img.offsetWidth; show(0);}
+    else if(i===1) play();
+  }
+  /* 한 장씩 순서대로 불러오고, 없는 번호는 건너뜀 */
+  function load(n,e){
+    if(n>MAX) return;
+    var img=new Image();
+    img.onload=function(){add(img,n);load(n+1,0);};
+    img.onerror=function(){if(e+1<EXT.length) load(n,e+1); else load(n+1,0);};
+    img.src='assets/story/'+(n<10?'0':'')+n+'.'+EXT[e];
+  }
+  box.addEventListener('mouseenter',function(){clearTimeout(timer);});
+  box.addEventListener('mouseleave',play);
+  load(1,0);
+})();
 
 /* ===== 협업·견적 문의 모달(팝업) + Web3Forms 전송 ===== */
 (function(){
