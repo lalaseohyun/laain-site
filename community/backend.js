@@ -35,26 +35,50 @@ async function secret(id, pw) {
   return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(id), iterations: 200000 }, key, 256));
 }
 /* 글을 남기면 바로 공개. 번호(No.)는 meta/count 로 하나씩 올림.
-   비공개 글의 내용은 notes 가 아니라 관리자만 읽는 secrets 에 따로 둠 */
+   비공개 글의 내용은 notes 가 아니라 멤버만 읽는 secrets 에 따로 둠 */
 export async function sendNote(name, text, mini, hidden, pw) {
   const ref = doc(collection(db, 'notes')), count = doc(db, 'meta', 'count');
   const hash = hex(await crypto.subtle.digest('SHA-256', bytes(await secret(ref.id, pw))));
+  const no = await together(async t => {
+    const c = await t.get(count), n = (c.exists() ? c.data().no : 0) + 1;
+    t.set(count, { no: n, last: ref.id });
+    t.set(doc(db, 'keys', ref.id), { hash });
+    t.set(ref, { name, text: hidden ? '' : text, mini, no: n, hidden, createdAt: serverTimestamp() });
+    if (hidden) t.set(doc(db, 'secrets', ref.id), { text });
+    return n;
+  });
+  return { id: ref.id, no };
+}
+/* 여러 명이 동시에 숫자를 올리다 겹치면 잠깐 뒤 다시 */
+async function together(run) {
   for (let left = 6; ; left--) {
-    try {
-      const no = await runTransaction(db, async t => {
-        const c = await t.get(count), n = (c.exists() ? c.data().no : 0) + 1;
-        t.set(count, { no: n, last: ref.id });
-        t.set(doc(db, 'keys', ref.id), { hash });
-        t.set(ref, { name, text: hidden ? '' : text, mini, no: n, hidden, createdAt: serverTimestamp() });
-        if (hidden) t.set(doc(db, 'secrets', ref.id), { text });
-        return n;
-      });
-      return { id: ref.id, no };
-    } catch (e) {                      /* 여러 명이 동시에 남겨 번호가 겹치면 잠깐 뒤 다시 */
+    try { return await runTransaction(db, run); }
+    catch (e) {
       if (!left) throw e;
       await new Promise(r => setTimeout(r, 150 + Math.random() * 600));
     }
   }
+}
+
+/* 방문객 수: 오늘(한국 시간)과 누적. add 가 참이면 1을 더함 */
+const visitDoc = () => doc(db, 'meta', 'visits');
+export function koreaDay() {
+  const d = new Date(Date.now() + 9 * 3600e3);
+  return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+}
+export async function visits(add) {
+  const day = koreaDay();
+  const now = s => {
+    const v = s.exists() ? s.data() : { day, today: 0, total: 0 };
+    return { day, today: v.day === day ? v.today : 0, total: v.total };
+  };
+  if (!add) return now(await getDoc(visitDoc()));
+  return together(async t => {
+    const v = now(await t.get(visitDoc()));
+    v.today++; v.total++;
+    t.set(visitDoc(), v);
+    return v;
+  });
 }
 function change(b, n, text, hidden) {
   b.update(doc(db, 'notes', n.id), { text: hidden ? '' : text, hidden });
@@ -110,8 +134,10 @@ export const addPost = (author, text, photo) =>
 export const editPost = (id, text) => updateDoc(doc(db, 'posts', id), { text });
 export const deletePost = id => deleteDoc(doc(db, 'posts', id));
 
-/* ----- 방명록 관리자(라라)만 ----- */
+/* 비공개 글 내용: 멤버 모두 */
 export const readSecret = async id => (await getDoc(doc(db, 'secrets', id))).data().text;
+
+/* ----- 방명록 관리자(라라)만 ----- */
 export function editNote(n, text, hidden) {
   const b = writeBatch(db);
   change(b, n, text, hidden);

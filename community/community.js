@@ -32,7 +32,7 @@ near(feed, () => start(feed, b => pager({
   render: (p, list) => { const c = postCard(p); list.append(c); clamp(c); }
 })));
 near(form, () => {
-  document.getElementById('guestbook').classList.add('pixel');   /* 픽셀 글꼴은 이때 내려받음 */
+  for (const id of ['guestbook', 'visits']) document.getElementById(id).classList.add('pixel');   /* 픽셀 글꼴은 이때 내려받음 */
   start(wall, b => pager({
     box: wall, load: b.listNotes, size: 10, empty: '첫 번째 한 마디를 남겨주세요.',
     render: (n, list) => list.append(guest(n, b))
@@ -104,7 +104,7 @@ form.addEventListener('submit', async e => {
   if (!name || !text) { say('닉네임과 하고 싶은 말을 모두 적어주세요.'); (name ? f.note : f.nick).focus(); return; }
   if (blocked(name + ' ' + text)) { say(BLOCKED_MSG); return; }
   if (pw.length < 4) { say('비밀번호를 4자 이상 적어주세요. 나중에 수정하거나 삭제할 때 필요해요.'); f.pass.focus(); return; }
-  const thanks = () => { form.reset(); say(hidden ? '고맙습니다! 비공개로 남겼어요. 다른 사람에게는 닉네임만 보여요.' : '고맙습니다! 방명록에 올라갔어요.', true); };
+  const thanks = () => { form.reset(); say(hidden ? '고맙습니다! 비공개로 남겼어요. 내용은 라인 멤버만 볼 수 있어요.' : '고맙습니다! 방명록에 올라갔어요.', true); };
   if (f.website.value) { thanks(); return; }          /* 자동 광고 프로그램이 채우는 숨은 칸 */
   btn.disabled = true; say('남기는 중…');
   try {
@@ -141,6 +141,23 @@ async function notify(b) {
     })
   }).catch(() => {});
 }
+
+/* 방문객 수: 한 기기에서 하루 한 번만 셈. 실제 주소(laain.kr)에서만 올라감 */
+async function showVisits() {
+  try {
+    const b = await api(), day = String(b.koreaDay());
+    let seen = '';
+    try { seen = localStorage.getItem('laain-visit'); } catch (e) { /* 저장을 막아둔 기기 */ }
+    const add = /(^|\.)laain\.kr$/.test(location.hostname) && !navigator.webdriver && seen !== day;
+    const v = await b.visits(add);
+    if (add) try { localStorage.setItem('laain-visit', day); } catch (e) { /* 위와 같음 */ }
+    const n = x => x.toLocaleString('ko-KR');
+    document.getElementById('visits').replaceChildren('오늘 ', el('b', '', n(v.today)), ' | 누적 ', el('b', '', n(v.total)));
+  } catch (e) { console.error(e); }      /* 실패하면 숫자만 안 보임 */
+}
+const later = window.requestIdleCallback || (f => setTimeout(f, 1500));
+if (document.readyState === 'complete') later(showVisits);
+else addEventListener('load', () => later(showVisits));
 
 /* laain.kr/#hello (QR) 처럼 바로 찾아온 경우: 다 뜬 뒤에 그 자리로 한 번 더 맞춤 */
 function landOnHash() {

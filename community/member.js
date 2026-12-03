@@ -1,4 +1,4 @@
-/* 멤버 페이지: 로그인 · 시시콜콜 쓰기 · 방명록 관리(라라만) */
+/* 멤버 페이지: 로그인 · 시시콜콜 쓰기 · 방명록 보기(수정·삭제는 라라만) */
 import { MEMBERS } from './config.js';
 import { el, button, pager, postCard, clamp, guestCard, tidy, blocked, BLOCKED_MSG, hiddenCheck } from './ui.js';
 
@@ -22,7 +22,8 @@ try {
     $('loading').hidden = true;
     $('loginView').hidden = !!m;
     $('memberView').hidden = !m;
-    if (m) { $('helloName').textContent = m.name + '님, 반가워요'; showPosts(); $('admin').hidden = !m.admin; if (m.admin) showNotes(); }
+    if (m) { $('helloName').textContent = m.name + '님, 반가워요'; showPosts(); showNotes();
+      $('noteTip').textContent = '비공개 글도 여기에서는 내용이 보입니다. ' + (m.admin ? '수정과 삭제는 바로 홈페이지에 반영돼요.' : '수정과 삭제는 라라만 할 수 있어요.'); }
   });
 } catch (e) {
   console.error(e);
@@ -138,7 +139,7 @@ function showPosts() {
     }
   });
 }
-/* 방명록 관리: 비공개 글은 내용을 따로 읽어와서 보여줌 */
+/* 방명록: 비공개 글은 내용을 따로 읽어와서 보여줌 */
 function showNotes() {
   return pager({
     box: $('notes'), size: 10, empty: '아직 남겨진 글이 없어요.',
@@ -148,9 +149,9 @@ function showNotes() {
       return r;
     },
     render: (n, list) => {
-      const c = guestCard(n,
+      const c = guestCard(n, ...(me.admin ? [
         button('수정', 'c-btn line small', () => editNote(c, n)),
-        remove('c-btn line small', n.name + '님의 글을 삭제할까요? 되돌릴 수 없어요.', () => b.deleteNote(n), showNotes));
+        remove('c-btn line small', n.name + '님의 글을 삭제할까요? 되돌릴 수 없어요.', () => b.deleteNote(n), showNotes)] : []));
       list.append(c);
     }
   });

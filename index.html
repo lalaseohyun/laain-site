@@ -295,6 +295,9 @@ section.block{padding:88px 0;}
 @font-face{font-family:'Galmuri14';src:url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri14.woff2') format('woff2');font-display:swap;}
 .gb{flex:1;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
 .gb.pixel,.gb.pixel :is(input,textarea,button){font-family:'Galmuri14',var(--body);}
+.gb-count{font-size:15px;color:var(--muted);white-space:nowrap;}
+.gb-count b{font-weight:400;color:#B4471F;}
+.gb-count.pixel{font-family:'Galmuri14',var(--body);}
 .gb-form{border-bottom:1px dashed var(--border);padding-bottom:12px;}
 .gb-form .gb-bar{gap:6px 14px;}
 .gb-form .gb-bar label{flex:1 1 170px;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;}
@@ -820,7 +823,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   </div>
 </section>
 
-<!-- 라인에게 한 마디 : 왼쪽은 후기(여기에 직접 입력), 오른쪽은 방명록(누구나 남기면 바로 보임. 관리는 member.html 에서 라라만). QR 주소는 laain.kr/#hello -->
+<!-- 라인에게 한 마디 : 왼쪽은 후기(여기에 직접 입력), 오른쪽은 방명록(누구나 남기면 바로 보임. 수정·삭제 관리는 member.html 에서 라라만). 제목 옆은 방문객 수. QR 주소는 laain.kr/#hello -->
 <section class="block" id="hello">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -842,7 +845,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
         </div>
       </div>
       <div class="track gb-track">
-        <div class="track-head"><h3>홈페이지 방명록</h3></div>
+        <div class="track-head"><h3>홈페이지 방명록</h3><p class="gb-count" id="visits" title="홈페이지 방문객 수"></p></div>
         <div class="gb" id="guestbook">
           <form class="gb-form" id="noteForm">
             <div class="gb-bar">

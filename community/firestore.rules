@@ -92,9 +92,9 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'hidden']);
       allow delete: if (isAdmin() || proven(id)) && !existsAfter(at('secrets', id));
     }
-    // 비공개 글의 내용: 관리자만 읽을 수 있음 (쓴 사람도 다시 볼 수 없고 새로 쓰기만 가능)
+    // 비공개 글의 내용: 멤버만 읽을 수 있음 (쓴 사람도 다시 볼 수 없고 새로 쓰기만 가능)
     match /secrets/{id} {
-      allow read: if isAdmin();
+      allow read: if isMember();
       allow create, update: if request.resource.data.keys().hasOnly(['text'])
         && okText(request.resource.data.text)
         && getAfter(at('notes', id)).data.hidden == true
@@ -109,6 +109,19 @@ service cloud.firestore {
         && request.resource.data.last is string
         && !exists(at('notes', request.resource.data.last))
         && existsAfter(at('notes', request.resource.data.last));
+    }
+
+    // 방문객 수: 1씩만 올라감. 날짜는 한국 시간 (예: 20261203), 날이 바뀌면 오늘은 1부터
+    match /meta/visits {
+      function today() {
+        let t = request.time + duration.value(9, 'h');
+        return t.year() * 10000 + t.month() * 100 + t.day();
+      }
+      allow get: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['day', 'today', 'total'])
+        && request.resource.data.day == today()
+        && request.resource.data.total == (resource == null ? 0 : resource.data.total) + 1
+        && request.resource.data.today == (resource != null && resource.data.day == today() ? resource.data.today : 0) + 1;
     }
 
     // 새 글 알림 메일을 12시간에 한 번으로 제한
