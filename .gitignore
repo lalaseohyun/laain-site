@@ -18,3 +18,7 @@ assets/members-*
 assets/member-la.jpg
 assets/member-lee.png
 assets/_src-*
+
+# 가공 전 원본 사진 (사이트엔 줄인 사진만 사용)
+assets/mates/원본/
+assets/story/임시/

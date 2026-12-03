@@ -262,6 +262,15 @@ section.block{padding:88px 0;}
 
 /* ===== partner network (layer 4) ===== */
 .partners-sec{background:var(--surface);}
+.partners-layout.on{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;}
+.mates{position:relative;aspect-ratio:1;}
+.mate{position:absolute;padding:5px;transition:left .95s cubic-bezier(.6,0,.2,1),top .95s cubic-bezier(.6,0,.2,1),width .95s cubic-bezier(.6,0,.2,1),height .95s cubic-bezier(.6,0,.2,1);}
+.mate div{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:var(--soft);}
+.mate:nth-child(even) div{background:var(--accent);}
+.mate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s;}
+.mate img.on{opacity:1;}
+@media(max-width:880px){.partners-layout.on{grid-template-columns:minmax(0,1fr);gap:34px;}}
+@media(prefers-reduced-motion:reduce){.mate,.mate img{transition:none;}}
 .partners-body{max-width:760px;}
 .partners-body p{font-size:16px;color:var(--muted);line-height:1.95;margin-bottom:16px;}
 .partner-stats{display:flex;align-items:center;gap:34px;margin:36px 0 10px;flex-wrap:wrap;}
@@ -465,15 +474,12 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
 .map-sec .kr-map{width:100%;max-width:420px;height:auto;overflow:visible;}
 .map-sec .land path{fill:var(--land);stroke:var(--line);stroke-width:.8;stroke-linejoin:round;}
 .map-sec .dot circle{fill:var(--accent);stroke:var(--primary);stroke-width:1.4;cursor:pointer;transition:r .15s;}
-.map-sec .dot text{font-family:var(--body);font-size:13px;font-weight:600;fill:var(--primary);opacity:0;transition:opacity .15s;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px;}
+.map-sec .map-label{font-family:var(--body);font-size:17px;font-weight:700;fill:var(--primary);pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;}
 .map-sec .dot:hover circle{r:7.5;}
-.map-sec .dot:hover text{opacity:1;}
-.map-sec .dot.hq text{opacity:1;}
 .map-sec .dot.active circle{r:8;stroke-width:2;}
-.map-sec .dot.active text{opacity:1;}
 .map-sec .legend{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;color:var(--muted);}
 .map-sec .legend .d{width:11px;height:11px;border-radius:50%;background:var(--accent);border:1.4px solid var(--primary);}
-.map-sec .region-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px 28px;min-height:300px;}
+.map-sec .region-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px 28px;min-height:300px;max-height:575px;overflow-y:auto;}
 .map-sec .rp-title{font-family:var(--title);font-weight:700;font-size:19px;margin-bottom:18px;display:flex;align-items:baseline;gap:10px;}
 .map-sec .rp-cnt{font-family:var(--body);font-size:14px;font-weight:600;color:#8a7320;background:var(--soft);border-radius:6px;padding:2px 10px;}
 .map-sec .rp-empty{color:var(--muted);font-size:14px;}
@@ -487,7 +493,17 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
 .map-sec .rp-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
 .map-sec .rp-line .rp-tt{flex:1;}
 .map-sec .rp-line .rp-yr{flex-shrink:0;}
-.map-sec .rp-hint{color:var(--muted);font-size:13.5px;}
+.map-sec .map-note{font-size:13.5px;color:var(--muted);line-height:1.75;margin-top:16px;}
+.map-sec .rp-hint{color:var(--muted);font-size:15px;line-height:1.9;text-align:center;padding:88px 0;}
+.map-sec .for-touch,.map-sec .region-pick{display:none;}
+.map-sec .region-pick{width:100%;font-family:var(--body);font-size:16px;color:var(--primary);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin-bottom:12px;}
+@media(max-width:780px),(hover:none){
+  .map-sec .for-mouse{display:none;}
+  .map-sec .for-touch{display:inline;}
+  .map-sec .region-pick{display:block;}
+  .map-sec .region-panel{max-height:460px;min-height:0;}
+  .map-sec .rp-hint{padding:26px 0;}
+}
 .map-sec .rp-sido{font-family:var(--title);font-weight:700;font-size:19px;color:var(--muted);}
 @media(max-width:780px){.map-sec .map-layout{grid-template-columns:1fr;gap:26px;}.map-sec .kr-map{max-width:340px;}}
 @media(max-width:520px){.map-sec{padding:60px 0;}}
@@ -733,6 +749,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
       <div class="underline"></div>
     </div>
 
+    <div class="partners-layout" id="partnersLayout">
     <div class="partners-body reveal">
       <p>라인교육연구소는 핵심 멤버를 중심으로<br class="pc"> 프로젝트의 주제와 지역, 참여대상에 맞는 협력팀을 구성합니다.</p>
       <p>전국의 전문가, 퍼실리테이터, 현장활동가와 함께하며<br>라인이 양성한 지역계획 퍼실리테이터 네트워크를 통해<br class="pc"> 현장의 대화와 실행을 연결합니다.</p>
@@ -744,6 +761,9 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
       </div>
       <p class="stat-asof">2026년 5월 기준</p>
     </div>
+    <!-- 라인메이트 사진: assets/mates/ 의 01.webp, 02.webp ... data-count 는 사진 장수 (0이면 안 보임) -->
+    <div class="mates" id="matePhotos" data-count="0" role="img" aria-label="라인메이트와 함께한 현장 사진들" hidden></div>
+    </div>
   </div>
 </section>
 
@@ -752,9 +772,12 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   <div class="wrap">
     <div class="sec-head reveal">
       <div class="top-dot"></div>
-      <h2>전국의 현장에서 함께한 일들</h2>
+      <h2>라인이 함께한 일들</h2>
       <div class="underline"></div>
-      <p class="desc">라인은 필요한 곳으로 찾아가 사람을 만나고,<br>지역마다 다른 의제와 목적에 맞는 참여의 과정을 설계해왔습니다.</p>
+      <p class="desc">라인을 필요로 하는 곳이라면 어디든 찾아갑니다.</p>
+      <p class="desc">작은 마을회관에서부터 수백 명이 모이는 공론장까지,<br class="pc"> 2018년부터 전국 각지에서 2,000여 건의 현장 경험을 쌓아왔습니다.</p>
+      <p class="desc">아래 지도에는 라인이 함께한 주요 프로젝트를 담았습니다.</p>
+      <p class="map-note">※ 지역별 수행이력은 주요 용역사업을 중심으로 정리하였으며,<br class="pc"> 단회성 교육·강의·회의·행사 진행 등은 포함하지 않았습니다.</p>
     </div>
     <div class="map-layout">
       <div>
@@ -793,8 +816,11 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
           </svg>
         </div>
       </div>
-      <div class="region-panel" id="regionPanel">
-        <p class="rp-hint">지도에서 지역을 클릭하면 그곳에서 함께한 사업이 여기에 나타납니다.</p>
+      <div>
+        <select class="region-pick" id="regionPick" aria-label="지역 고르기"><option value="">지역 고르기</option></select>
+        <div class="region-panel" id="regionPanel" aria-live="polite">
+          <p class="rp-hint"><span class="for-mouse">지도의 노란 점에 마우스를 올려보세요.</span><span class="for-touch">지도의 노란 점을 누르거나 위에서 지역을 골라보세요.</span><br>그곳에서 함께한 프로젝트가 나타납니다.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -1057,11 +1083,11 @@ function initMap(){
     g.setAttribute('data-city',rg.city);
     var c=document.createElementNS(NS,'circle');
     c.setAttribute('cx',rg.cx); c.setAttribute('cy',rg.cy); c.setAttribute('r',rg.r);
-    var t=document.createElementNS(NS,'text');
-    t.setAttribute('x',(rg.cx+rg.r+4)); t.setAttribute('y',(rg.cy+4));
-    t.textContent=rg.city;
-    g.appendChild(c); g.appendChild(t); dotsG.appendChild(g);
+    g.appendChild(c); dotsG.appendChild(g);
   });
+  var label=document.createElementNS(NS,'text');      /* 고른 지역 이름. 다른 점에 가리지 않게 맨 위에 그림 */
+  label.setAttribute('class','map-label');
+  dotsG.appendChild(label);
   function toCity(c){
     for(var i=0;i<CITY_KEYS.length;i++){if(c.indexOf(CITY_KEYS[i])>-1)return CITY_KEYS[i];}
     for(var k in SPECIAL){if(c.indexOf(k)>-1)return SPECIAL[k];}
@@ -1098,17 +1124,40 @@ function initMap(){
     }
     PANEL.innerHTML=h;
   }
-  document.querySelectorAll('#people .dot').forEach(function(g){
-    function activate(){
-      document.querySelectorAll('#people .dot').forEach(function(d){d.classList.remove('active');});
-      g.classList.add('active');
-      showRegion(g.dataset.city);
-    }
-    g.addEventListener('mouseenter',activate);
-    g.addEventListener('click',activate);
+  /* 처음에는 아무 지역도 안 보임. 마우스를 올리거나, 누르거나, 목록에서 고르면 보임 */
+  var all=[].slice.call(dotsG.querySelectorAll('.dot')), pick=document.getElementById('regionPick');
+  function activate(g){
+    if(g.classList.contains('active')) return;
+    all.forEach(function(d){d.classList.remove('active');});
+    g.classList.add('active');
+    var c=g.firstChild;
+    label.setAttribute('x',+c.getAttribute('cx')+Math.max(8,+c.getAttribute('r'))+5);
+    label.setAttribute('y',+c.getAttribute('cy')+5);
+    label.textContent=g.dataset.city;
+    pick.value=g.dataset.city;
+    showRegion(g.dataset.city);
+    PANEL.scrollTop=0;
+  }
+  all.forEach(function(g){ g.addEventListener('mouseenter',function(){activate(g);}); });
+  /* 손가락으로는 작은 점을 맞히기 어려우니, 누른 곳에서 가장 가까운 점을 고름 */
+  dotsG.ownerSVGElement.addEventListener('click',function(e){
+    var best=null, min=26;
+    all.forEach(function(g){
+      var r=g.firstChild.getBoundingClientRect();
+      var d=Math.hypot(r.left+r.width/2-e.clientX, r.top+r.height/2-e.clientY)-r.width/2;
+      if(d<min){min=d;best=g;}
+    });
+    if(!best) return;
+    activate(best);
+    var over=PANEL.getBoundingClientRect().top-(window.innerHeight-220);
+    if(over>0) window.scrollBy({top:over,behavior:'smooth'});
   });
-  var hq=document.querySelector('#people .dot.hq');
-  if(hq){hq.classList.add('active'); showRegion(hq.dataset.city);}
+  all.map(function(g){return g.dataset.city;}).sort(function(a,b){return a.localeCompare(b,'ko');}).forEach(function(c){
+    pick.add(new Option((SIDO[c]?SIDO[c]+' ':'')+c,c));
+  });
+  pick.addEventListener('change',function(){
+    all.forEach(function(g){ if(g.dataset.city===pick.value) activate(g); });
+  });
 }
 
 /* ===== 휴대폰 메뉴(☰) 열고 닫기 ===== */
@@ -1125,6 +1174,62 @@ function initMap(){
   menu.addEventListener('click',function(e){if(e.target.closest('a')) set(false);});
   document.addEventListener('click',function(e){if(!e.target.closest('header')) set(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape') set(false);});
+})();
+
+/* ===== 라인메이트 사진 — 여섯 칸이 아무렇게나 자리를 바꾸고, 사진이 더 있으면 새 사진으로 바뀜 ===== */
+(function(){
+  var box=document.getElementById('matePhotos'), count=box?+box.dataset.count:0;
+  if(!count) return;
+  var SLOTS=[[0,0,2],[2,0,1],[2,1,1],[0,2,1],[1,2,1],[2,2,1]], U=100/3;      /* 가로 · 세로 · 크기 (3×3 칸) */
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tiles=[], wait=[], timer=null, seen=false, hover=false, last='';
+  function rand(n){return Math.floor(Math.random()*n);}
+  for(var i=1;i<=count;i++) wait.splice(rand(wait.length+1),0,i);
+  function put(t,s){
+    t.slot=s;
+    t.el.style.left=SLOTS[s][0]*U+'%'; t.el.style.top=SLOTS[s][1]*U+'%';
+    t.el.style.width=t.el.style.height=SLOTS[s][2]*U+'%';
+  }
+  function fill(t){
+    var n=wait.shift(), old=t.img, oldN=t.n, img=new Image();
+    if(!n) return;
+    img.alt=''; t.img=img; t.n=n;
+    img.onload=function(){
+      t.box.appendChild(img); img.offsetWidth; img.classList.add('on');
+      if(old) setTimeout(function(){old.remove();},1000);
+    };
+    img.src='assets/mates/'+(n<10?'0':'')+n+'.webp';
+    if(oldN) wait.push(oldN);
+  }
+  function move(){
+    var a=rand(6), b=(a+1+rand(5))%6, key=Math.min(a,b)+'-'+Math.max(a,b);
+    if(key===last){move();return;}
+    last=key;
+    var s=tiles[a].slot;
+    tiles.forEach(function(t,k){t.el.style.zIndex=(k===a||k===b)?2:1;});
+    put(tiles[a],tiles[b].slot); put(tiles[b],s);
+    if(wait.length) fill(tiles[(a+1+rand(5))%6]);
+  }
+  function play(){
+    clearInterval(timer);
+    if(!still&&seen&&!hover) timer=setInterval(move,2300);
+  }
+  function start(){
+    for(var k=0;k<6;k++){
+      var el=document.createElement('div'), inner=document.createElement('div');
+      el.className='mate'; el.appendChild(inner); box.appendChild(el);
+      tiles.push({el:el,box:inner}); put(tiles[k],k); fill(tiles[k]);
+    }
+  }
+  box.hidden=false;
+  document.getElementById('partnersLayout').classList.add('on');
+  box.addEventListener('mouseenter',function(){hover=true;play();});
+  box.addEventListener('mouseleave',function(){hover=false;play();});
+  new IntersectionObserver(function(es){          /* 화면에 보일 때만 불러오고 움직임 */
+    seen=es[es.length-1].isIntersecting;
+    if(seen&&!tiles.length) start();
+    play();
+  },{rootMargin:'200px'}).observe(box);
 })();
 
 /* ===== 라인스토리 사진 — assets/story/ 의 01, 02 ... 10 을 차례로 보여줌 ===== */
