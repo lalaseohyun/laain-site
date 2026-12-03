@@ -287,14 +287,36 @@ section.block{padding:88px 0;}
 @media(max-width:520px){.insta-feed iframe{height:calc(66.67cqw + 148px);}}
 @media(max-width:880px){.two-track{grid-template-columns:minmax(0,1fr);gap:48px;}.feed-box{flex:none;height:540px;}}
 
-/* ===== 라인에게 한 마디 ===== */
-.note-form{display:grid;grid-template-columns:180px 1fr auto;gap:10px;}
-.note-form .trap{position:absolute;left:-9999px;}
-.note-guide{font-size:13px;color:var(--muted);margin-top:12px;}
-#noteWall{margin-top:22px;}
-#noteWall .list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-@media(max-width:880px){#noteWall .list{grid-template-columns:1fr 1fr;}}
-@media(max-width:640px){.note-form{grid-template-columns:1fr;}#noteWall .list{grid-template-columns:1fr;}}
+/* ===== 라인에게 한 마디 (왼쪽 후기 / 오른쪽 방명록) ===== */
+.reviews{flex:1;display:flex;flex-direction:column;gap:14px;}
+.review{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 22px 14px;}
+.review blockquote{min-height:64px;font-size:16px;line-height:32px;background:repeating-linear-gradient(transparent 0 31px,var(--line-soft) 31px 32px);}
+.review figcaption{min-height:24px;margin-top:10px;font-size:13.5px;color:var(--muted);text-align:right;}
+@font-face{font-family:'Galmuri14';src:url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri14.woff2') format('woff2');font-display:swap;}
+.gb{flex:1;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.gb.pixel,.gb.pixel :is(input,textarea,button){font-family:'Galmuri14',var(--body);}
+.gb-form{border-bottom:1px dashed var(--border);padding-bottom:12px;}
+.gb-form .gb-bar label{flex:none;}
+.gb-form input[name=nick]{flex:1;min-width:0;max-width:210px;font-size:15px;color:var(--primary);background:var(--surface);border:1px solid var(--border);padding:5px 9px;}
+.gb-form textarea{flex:1;min-width:0;font-size:15px;line-height:1.75;color:var(--primary);background:var(--surface);border:1px solid var(--border);padding:8px 11px;resize:none;}
+.gb-form :is(input,textarea):focus{outline:2px solid var(--accent);outline-offset:0;}
+.gb-form .trap{position:absolute;left:-9999px;}
+.gb-me{flex:none;width:92px;}
+.gb-turn{display:flex;}
+.gb-turn button{flex:1;height:36px;font-size:15px;line-height:1;color:var(--primary);background:var(--soft);border:1px solid var(--border);border-top:none;cursor:pointer;}
+.gb-turn button + button{border-left:none;}
+.gb-send{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 4px 0;}
+.gb-send p{font-family:var(--body);font-size:13px;line-height:1.6;color:var(--muted);}
+.gb-send .c-btn{flex:none;border-radius:4px;border:1px solid #D9AE00;padding:10px 20px;}
+.gb-form .c-status:empty{display:none;}
+.gb-form .c-status{padding:8px 4px 0;}
+.gb-list{position:relative;flex:1;min-height:380px;}
+.gb-scroll{position:absolute;inset:12px 0 0;overflow-y:auto;}
+@media(max-width:880px){
+  .gb-track{order:-1;}              /* 휴대폰(QR)에서는 쓰는 칸이 먼저 */
+  .gb-list{flex:none;height:440px;}
+  .gb-form input[name=nick],.gb-form textarea{font-size:16px;}
+}
 
 /* ===== cta / footer ===== */
 .cta{background:var(--primary);color:#fff;padding:74px 0;}
@@ -788,7 +810,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   </div>
 </section>
 
-<!-- 라인에게 한 마디 : 누구나 남기고, 멤버가 member.html 에서 공개를 누르면 보임. QR 주소는 laain.kr/#hello -->
+<!-- 라인에게 한 마디 : 왼쪽은 후기(여기에 직접 입력), 오른쪽은 방명록(누구나 남기고, 멤버가 member.html 에서 공개를 누르면 보임). QR 주소는 laain.kr/#hello -->
 <section class="block" id="hello">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -797,15 +819,47 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
       <div class="underline"></div>
       <p class="desc">교육 후기, 응원, 궁금했던 이야기까지.<br>하고 싶은 말을 편하게 남겨주세요.</p>
     </div>
-    <form class="note-form" id="noteForm">
-      <input class="c-input" name="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off">
-      <input class="c-input" name="note" maxlength="100" placeholder="하고 싶은 말 한 줄 (100자까지)" aria-label="하고 싶은 말" autocomplete="off">
-      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="c-btn" type="submit">남기기</button>
-    </form>
-    <p class="note-guide">라인 멤버가 확인한 뒤 공개됩니다. 실명이나 연락처는 적지 말아주세요. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침</a></p>
-    <p class="c-status" id="noteStatus" role="status"></p>
-    <div id="noteWall"><p class="list-msg">불러오는 중…</p></div>
+    <div class="two-track">
+      <div class="track">
+        <div class="track-head"><h3>라인의 교육·서비스 후기</h3></div>
+        <!-- 후기 넣는 곳: blockquote 에 후기, figcaption 에 남긴 분(예: 어느 교육 참여자) -->
+        <div class="reviews">
+          <figure class="review"><blockquote></blockquote><figcaption></figcaption></figure>
+          <figure class="review"><blockquote></blockquote><figcaption></figcaption></figure>
+          <figure class="review"><blockquote></blockquote><figcaption></figcaption></figure>
+          <figure class="review"><blockquote></blockquote><figcaption></figcaption></figure>
+          <figure class="review"><blockquote></blockquote><figcaption></figcaption></figure>
+        </div>
+      </div>
+      <div class="track gb-track">
+        <div class="track-head"><h3>한 마디 남겨주세요!</h3></div>
+        <div class="gb" id="guestbook">
+          <form class="gb-form" id="noteForm">
+            <div class="gb-bar">
+              <label for="gbNick">닉네임</label>
+              <input id="gbNick" name="nick" maxlength="12" autocomplete="off">
+            </div>
+            <div class="gb-body">
+              <div class="gb-me">
+                <div class="gb-pic" id="myMini" aria-live="polite"></div>
+                <div class="gb-turn">
+                  <button type="button" id="miniPrev" aria-label="이전 캐릭터">◀</button>
+                  <button type="button" id="miniNext" aria-label="다음 캐릭터">▶</button>
+                </div>
+              </div>
+              <textarea name="note" maxlength="100" placeholder="다녀간 흔적을 남겨주세요. (100자까지)" aria-label="하고 싶은 말"></textarea>
+            </div>
+            <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="gb-send">
+              <p>라인 멤버가 확인한 뒤 공개됩니다. 실명이나 연락처는 적지 말아주세요. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침</a></p>
+              <button class="c-btn" type="submit">남기기</button>
+            </div>
+            <p class="c-status" id="noteStatus" role="status"></p>
+          </form>
+          <div class="gb-list"><div class="gb-scroll" id="noteWall" tabindex="0" role="region" aria-label="방명록"><p class="list-msg">불러오는 중…</p></div></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

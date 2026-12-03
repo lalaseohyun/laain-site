@@ -1,6 +1,6 @@
 /* 멤버 페이지: 로그인 · 시시콜콜 쓰기 · 한 마디 확인 */
 import { MEMBERS } from './config.js';
-import { el, button, pager, postCard, clamp, noteCard } from './ui.js';
+import { el, button, pager, postCard, clamp, guestCard } from './ui.js';
 
 const $ = id => document.getElementById(id);
 const say = (id, t, ok) => { $(id).textContent = t; $(id).classList.toggle('ok', !!ok); };
@@ -34,17 +34,18 @@ $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const picked = document.querySelector('[name=who]:checked');
   if (!picked) { say('loginStatus', '닉네임을 골라주세요.'); return; }
-  if (!$('pw').value) { say('loginStatus', '비밀번호를 입력해 주세요.'); $('pw').focus(); return; }
+  const pw = $('pw').value.replace(/[\s-]/g, '');      /* 010-1234-5678 처럼 써도 되게 */
+  if (!pw) { say('loginStatus', '휴대폰번호를 입력해 주세요.'); $('pw').focus(); return; }
   const btn = e.target.querySelector('[type=submit]');
   btn.disabled = true; say('loginStatus', '');
   try {
-    await b.login(MEMBERS.find(m => m.name === picked.value), $('pw').value);
+    await b.login(MEMBERS.find(m => m.name === picked.value), pw);
     $('pw').value = '';
   } catch (err) {
     say('loginStatus',
       err.code === 'auth/too-many-requests' ? '여러 번 틀려서 잠시 막혔어요. 몇 분 뒤에 다시 해주세요.'
       : err.code === 'auth/network-request-failed' ? '인터넷 연결을 확인해 주세요.'
-      : '닉네임과 비밀번호가 맞지 않아요.');
+      : '닉네임과 휴대폰번호가 맞지 않아요.');
   }
   btn.disabled = false;
 });
@@ -113,7 +114,7 @@ const remove = (cls, ask, run, after) => button('삭제', cls, btn => { if (conf
 function showPending() {
   return pager({
     box: $('pending'), load: b.listPending, size: 20, empty: '기다리는 글이 없어요.',
-    render: (n, list) => list.append(noteCard(n,
+    render: (n, list) => list.append(guestCard(n,
       button('공개', 'c-btn small', btn => act(btn, () => b.approve(n), () => { showPending(); showNotes(); })),
       remove('c-btn line small', '이 글을 삭제할까요? 되돌릴 수 없어요.', () => b.deletePending(n.id), showPending)))
   });
@@ -131,7 +132,7 @@ function showPosts() {
 function showNotes() {
   return pager({
     box: $('notes'), load: b.listNotes, size: 10, empty: '아직 공개된 글이 없어요.',
-    render: (n, list) => list.append(noteCard(n,
+    render: (n, list) => list.append(guestCard(n,
       remove('c-btn line small', '홈페이지에서 삭제할까요? 되돌릴 수 없어요.', () => b.deleteNote(n.id), showNotes)))
   });
 }

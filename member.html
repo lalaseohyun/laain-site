@@ -35,8 +35,7 @@ h2{font-family:var(--title);font-weight:700;font-size:20px;margin:52px 0 16px;}
 .compose-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 6px;}
 #photo{position:absolute;opacity:0;pointer-events:none;}
 #photo:focus-visible + label{outline:2px solid var(--primary);outline-offset:2px;}
-#pending .note-card + .note-card,#notes .note-card + .note-card{margin-top:12px;}
-#pending .note-card,#notes .note-card{border:1px solid var(--border);}
+#pending .gb-entry,#notes .gb-entry{border:1px solid var(--border);padding:10px;}
 </style>
 </head>
 <body>
@@ -52,7 +51,7 @@ h2{font-family:var(--title);font-weight:700;font-size:20px;margin:52px 0 16px;}
     <h1>라인 멤버 글쓰기</h1>
     <form id="loginForm">
       <fieldset class="who" id="who" aria-label="닉네임"></fieldset>
-      <input class="c-input" type="password" id="pw" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password">
+      <input class="c-input" type="password" id="pw" inputmode="tel" placeholder="휴대폰번호" aria-label="휴대폰번호" autocomplete="current-password">
       <button class="c-btn" type="submit">들어가기</button>
       <p class="c-status" id="loginStatus" role="status"></p>
     </form>

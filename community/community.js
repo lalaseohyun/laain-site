@@ -1,5 +1,6 @@
 /* 메인 페이지: 라인 시시콜콜(읽기) + 라인에게 한 마디(쓰기·읽기) */
-import { pager, postCard, clamp, noteCard } from './ui.js';
+import { pager, postCard, clamp, guestCard } from './ui.js';
+import { MINIS, miniSvg } from './mini.js';
 
 const feed = document.getElementById('feed');
 const wall = document.getElementById('noteWall');
@@ -30,15 +31,28 @@ near(feed, () => start(feed, b => pager({
   box: feed, load: b.listPosts, size: 5, empty: '아직 올라온 이야기가 없어요.',
   render: (p, list) => { const c = postCard(p); list.append(c); clamp(c); }
 })));
-near(wall, () => start(wall, b => pager({
-  box: wall, load: b.listNotes, size: 9, empty: '첫 번째 한 마디를 남겨주세요.',
-  render: (n, list) => list.append(noteCard(n))
-})));
+near(form, () => {
+  document.getElementById('guestbook').classList.add('pixel');   /* 픽셀 글꼴은 이때 내려받음 */
+  start(wall, b => pager({
+    box: wall, load: b.listNotes, size: 10, empty: '첫 번째 한 마디를 남겨주세요.',
+    render: (n, list) => list.append(guestCard(n))
+  }));
+});
+
+/* 방명록 캐릭터 고르기: 처음엔 아무나, 화살표로 바꿈 */
+let mini = Math.floor(Math.random() * MINIS.length);
+function pick(step) {
+  mini = (mini + step + MINIS.length) % MINIS.length;
+  document.getElementById('myMini').replaceChildren(miniSvg(mini));
+}
+document.getElementById('miniPrev').addEventListener('click', () => pick(-1));
+document.getElementById('miniNext').addEventListener('click', () => pick(1));
+pick(0);
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const f = form.elements, btn = form.querySelector('button');
-  const name = f.nick.value.trim(), text = f.note.value.trim();
+  const f = form.elements, btn = form.querySelector('[type=submit]');
+  const name = f.nick.value.trim(), text = f.note.value.trim().replace(/\s*\n\s*/g, '\n');
   const say = (t, ok) => { status.textContent = t; status.classList.toggle('ok', !!ok); };
   if (!name || !text) { say('닉네임과 하고 싶은 말을 모두 적어주세요.'); (name ? f.note : f.nick).focus(); return; }
   const thanks = () => { form.reset(); say('고맙습니다! 확인한 뒤 이곳에 올려드릴게요.', true); };
@@ -47,8 +61,14 @@ form.addEventListener('submit', async e => {
   try {
     const b = await api();
     if (!b.ready) throw new Error('not configured');
-    await b.sendNote(name, text);
+    await b.sendNote(name, text, mini);
     thanks();
+    const list = wall.querySelector('.list');      /* 쓴 사람 화면에는 '확인 중'으로 바로 보여줌 */
+    if (list) {
+      list.prepend(guestCard({ name, text, mini, createdAt: new Date() }));
+      wall.querySelector('.list-msg').textContent = '';
+      wall.scrollTop = 0;
+    }
     notify(b);
   } catch (err) {
     console.error(err);

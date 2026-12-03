@@ -1,5 +1,6 @@
 /* 글 카드 모양 (메인 페이지와 멤버 페이지가 함께 씀). 내용은 항상 글자로만 넣습니다 */
 import { MEMBERS } from './config.js';
+import { miniSvg } from './mini.js';
 
 export function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -51,11 +52,18 @@ export function clamp(card) {
   if (t.scrollHeight <= t.clientHeight + 2) { t.classList.remove('clamp'); return; }
   t.after(button('더 보기', 'text-btn', b => { t.classList.remove('clamp'); b.remove(); }));
 }
-export function noteCard(n, ...actions) {
-  const c = el('div', 'note-card');
-  c.append(el('p', '', n.text), el('span', 'note-by', n.name + ' · ' + timeAgo(n.createdAt)));
+/* 방명록 글 하나: 번호 · 닉네임 · 날짜 띠 / 캐릭터 + 내용 */
+export function guestCard(n, ...actions) {
+  const p = x => String(x).padStart(2, '0'), d = n.createdAt;
+  const c = el('article', 'gb-entry'), bar = el('div', 'gb-bar'), body = el('div', 'gb-body'), pic = el('div', 'gb-pic');
+  bar.append(
+    el('span', 'gb-no', n.no ? 'No.' + n.no : '확인 중'), el('b', '', n.name),
+    el('time', '', `(${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())})`));
+  pic.append(miniSvg(n.mini));
+  body.append(pic, el('p', 'gb-text', n.text));
+  c.append(bar, body);
   if (actions.length) {
-    const row = el('div', 'note-actions');
+    const row = el('div', 'gb-actions');
     row.append(...actions);
     c.append(row);
   }

@@ -14,11 +14,12 @@ service cloud.firestore {
     function isMember() {
       return request.auth != null && memberName() != '';
     }
-    function validNote() {
+    function validNote(fields) {
       let d = request.resource.data;
-      return d.keys().hasOnly(['name', 'text', 'createdAt'])
+      return d.keys().hasOnly(fields)
         && d.name is string && d.name.size() > 0 && d.name.size() <= 12
         && d.text is string && d.text.size() > 0 && d.text.size() <= 100
+        && d.mini is int && d.mini >= 0 && d.mini <= 5
         && d.createdAt is timestamp;
     }
 
@@ -40,7 +41,8 @@ service cloud.firestore {
 
     // 라인에게 한 마디 - 확인 대기: 남기기는 누구나, 보기와 삭제는 멤버만
     match /pending/{id} {
-      allow create: if validNote() && request.resource.data.createdAt == request.time;
+      allow create: if validNote(['name', 'text', 'mini', 'createdAt'])
+        && request.resource.data.createdAt == request.time;
       allow read, delete: if isMember();
     }
 
@@ -48,7 +50,8 @@ service cloud.firestore {
     match /notes/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 30;
-      allow create: if isMember() && validNote();
+      allow create: if isMember() && validNote(['name', 'text', 'mini', 'no', 'createdAt'])
+        && request.resource.data.no is int && request.resource.data.no > 0;
       allow delete: if isMember();
     }
 

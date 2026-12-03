@@ -11,8 +11,8 @@ const app = ready ? initializeApp(firebaseConfig) : null;
 const db = ready ? getFirestore(app) : null;
 
 /* 최신순으로 size개. next 를 다시 넘기면 이어서 가져옴 (없으면 끝) */
-async function page(name, size, after) {
-  const parts = [orderBy('createdAt', 'desc')];
+async function page(name, size, after, by = 'createdAt') {
+  const parts = [orderBy(by, 'desc')];
   if (after) parts.push(startAfter(after));
   const snap = await getDocs(query(collection(db, name), ...parts, limit(size)));
   return {
@@ -23,9 +23,9 @@ async function page(name, size, after) {
 
 /* ----- 누구나 ----- */
 export const listPosts = (size, after) => page('posts', size, after);
-export const listNotes = (size, after) => page('notes', size, after);
-export const sendNote = (name, text) =>
-  addDoc(collection(db, 'pending'), { name, text, createdAt: serverTimestamp() });
+export const listNotes = (size, after) => page('notes', size, after, 'no');
+export const sendNote = (name, text, mini) =>
+  addDoc(collection(db, 'pending'), { name, text, mini, createdAt: serverTimestamp() });
 
 /* 새 글 알림 메일은 12시간에 한 번만: 규칙이 허락한 사람만 true */
 export async function claimNotify() {
@@ -58,10 +58,14 @@ export const deletePost = id => deleteDoc(doc(db, 'posts', id));
 export const listPending = (size, after) => page('pending', size, after);
 export const deletePending = id => deleteDoc(doc(db, 'pending', id));
 export const deleteNote = id => deleteDoc(doc(db, 'notes', id));
-/* 공개: 대기함에서 빼서 공개함으로 옮김 (둘 다 되거나 둘 다 안 되거나) */
-export function approve(note) {
+/* 공개: 다음 번호(No.)를 붙여 대기함에서 공개함으로 옮김 (둘 다 되거나 둘 다 안 되거나) */
+export async function approve(note) {
+  const last = (await listNotes(1)).items[0];
   const b = writeBatch(db);
-  b.set(doc(db, 'notes', note.id), { name: note.name, text: note.text, createdAt: note.createdAt });
+  b.set(doc(db, 'notes', note.id), {
+    name: note.name, text: note.text, mini: note.mini || 0,
+    no: last ? last.no + 1 : 1, createdAt: note.createdAt
+  });
   b.delete(doc(db, 'pending', note.id));
   return b.commit();
 }

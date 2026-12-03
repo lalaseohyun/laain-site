@@ -48,7 +48,9 @@ laain-site/
 - 한 마디 바로가기(QR용): `laain.kr/#hello`
 - 코드는 `community/` 폴더. 글은 Firebase에 저장됩니다.
 - 멤버를 바꿀 때는 `community/config.js`, `community/firestore.rules`, Firebase 콘솔의 사용자 세 곳을 같이 바꿉니다.
-- 비밀번호는 Firebase 콘솔에만 있습니다. 이 폴더에는 적지 마세요.
+- 멤버 로그인은 닉네임 + 휴대폰번호(숫자만)입니다. 번호는 Firebase 콘솔의 비밀번호 칸에만 넣고, 이 폴더에는 적지 마세요.
+- 교육·서비스 후기 5칸은 `index.html`의 `후기 넣는 곳`에 직접 적습니다.
+- 방명록 캐릭터는 `community/mini.js`, 글꼴은 Galmuri14(무료, OFL)입니다.
 
 ## 다음 작업 (예정)
 
