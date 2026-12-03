@@ -462,7 +462,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   </div>
 </section>
 
-<!-- 라인스토리 : 사진은 assets/story/ 폴더에 01.jpg ~ 10.jpg 로 넣으면 자동으로 돌아갑니다 -->
+<!-- 라인스토리 : 사진은 assets/story/ 폴더에 01 ~ 10 번호 이름(jpg·webp·png)으로 넣으면 자동으로 돌아갑니다 -->
 <section class="block story-sec" id="story">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -988,11 +988,11 @@ function initMap(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape') set(false);});
 })();
 
-/* ===== 라인스토리 사진 — assets/story/01.jpg ~ 10.jpg 중 있는 것만 차례로 보여줌 ===== */
+/* ===== 라인스토리 사진 — assets/story/ 의 01, 02 ... 10 을 차례로 보여줌 ===== */
 (function(){
   var box=document.getElementById('storyPhotos');
   if(!box) return;
-  var MAX=10, HOLD=4500, EXT=['jpg','jpeg','png','JPG'];
+  var MAX=10, HOLD=4500, EXT=['webp','jpg','jpeg','png','JPG'];
   var stage=box.querySelector('.stage'), dots=box.querySelector('.story-dots');
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var slides=[], cur=0, timer=null;
@@ -1019,12 +1019,12 @@ function initMap(){
     if(i===0){var logo=stage.querySelector('.empty-logo'); if(logo) logo.remove(); img.offsetWidth; show(0);}
     else if(i===1) play();
   }
-  /* 한 장씩 순서대로 불러오고, 없는 번호는 건너뜀 */
+  /* 한 장씩 순서대로 불러오고, 없는 번호가 나오면 멈춤 */
   function load(n,e){
     if(n>MAX) return;
     var img=new Image();
     img.onload=function(){add(img,n);load(n+1,0);};
-    img.onerror=function(){if(e+1<EXT.length) load(n,e+1); else load(n+1,0);};
+    img.onerror=function(){if(e+1<EXT.length) load(n,e+1); };
     img.src='assets/story/'+(n<10?'0':'')+n+'.'+EXT[e];
   }
   box.addEventListener('mouseenter',function(){clearTimeout(timer);});
