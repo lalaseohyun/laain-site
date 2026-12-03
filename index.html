@@ -263,23 +263,25 @@ section.block{padding:88px 0;}
 /* ===== partner network (layer 4) ===== */
 .partners-sec{background:var(--surface);}
 .partners-layout.on{display:grid;grid-template-columns:minmax(390px,1fr) 1.65fr;gap:40px;align-items:center;}
-/* 사진은 모두 가로 8:5. --x --y 는 칸 위치, --s 는 크기 (큰 칸 1개 + 작은 칸 5개) */
-.mates{position:relative;aspect-ratio:8/5;--w:33.3333%;}
-.mate{left:calc(var(--x)*var(--w));top:calc(var(--y)*33.3333%);width:calc(var(--s)*var(--w));height:calc(var(--s)*33.3333%);--s:1;}
-.mate.s0{--x:0;--y:0;--s:2;} .mate.s1{--x:2;--y:0;} .mate.s2{--x:2;--y:1;}
-.mate.s3{--x:0;--y:2;} .mate.s4{--x:1;--y:2;} .mate.s5{--x:2;--y:2;}
-@media(max-width:600px){   /* 스마트폰은 얼굴이 작아지지 않게 두 줄로 같은 크기 */
-  .mates{aspect-ratio:16/15;--w:50%;}
-  .mate.s0{--s:1;} .mate.s1{--x:1;--y:0;} .mate.s2{--x:0;--y:1;}
-  .mate.s3{--x:1;--y:1;} .mate.s4{--x:0;--y:2;} .mate.s5{--x:1;--y:2;}
-}
-.mate{position:absolute;padding:5px;transition:left .95s cubic-bezier(.6,0,.2,1),top .95s cubic-bezier(.6,0,.2,1),width .95s cubic-bezier(.6,0,.2,1),height .95s cubic-bezier(.6,0,.2,1);}
-.mate div{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:var(--soft);}
-.mate:nth-child(even) div{background:var(--accent);}
-.mate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s;}
-.mate img.on{opacity:1;}
+/* 큰 사진 1장(옆으로 넘김) + 아래 작은 사진 줄. 사진은 모두 가로 8:5 */
+.mates{min-width:0;}
+.mates-stage{position:relative;}
+.mates-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;background:var(--soft);}
+.mates-track::-webkit-scrollbar,.mates-thumbs::-webkit-scrollbar{display:none;}
+.mates-track img{flex:0 0 100%;width:100%;aspect-ratio:8/5;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;}
+.mates-arrow{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border:none;border-radius:50%;background:rgba(255,255,255,.88);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .18s;}
+.mates-arrow:hover{background:var(--accent);}
+.mates-arrow::before{content:"";width:10px;height:10px;border:solid var(--primary);border-width:2.5px 2.5px 0 0;transform:translateX(-2px) rotate(45deg);}
+.mates-arrow.prev{left:12px;} .mates-arrow.next{right:12px;}
+.mates-arrow.prev::before{transform:translateX(2px) rotate(-135deg);}
+.mates-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none;}
+.mates-thumbs button{flex:1 0 74px;max-width:120px;padding:0;border:none;border-radius:8px;overflow:hidden;background:var(--soft);cursor:pointer;opacity:.7;transition:opacity .2s;}
+.mates-thumbs button:hover{opacity:1;}
+.mates-thumbs button.on{opacity:1;position:relative;}
+.mates-thumbs img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;}
+.mates-thumbs button.on::after{content:"";position:absolute;inset:0;border:3px solid var(--accent);border-radius:8px;}
+@media(max-width:600px){.mates-arrow{width:36px;height:36px;margin-top:-18px;background:rgba(255,255,255,.78);} .mates-arrow.prev{left:6px;} .mates-arrow.next{right:6px;}}
 @media(max-width:880px){.partners-layout.on{grid-template-columns:minmax(0,1fr);gap:34px;}}
-@media(prefers-reduced-motion:reduce){.mate,.mate img{transition:none;}}
 .partners-body{max-width:760px;}
 .partners-body p{font-size:16px;color:var(--muted);line-height:1.95;margin-bottom:16px;}
 .partner-stats{display:flex;align-items:center;gap:34px;margin:36px 0 10px;flex-wrap:wrap;}
@@ -782,7 +784,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
       <p class="stat-asof">2026년 5월 기준</p>
     </div>
     <!-- 라인메이트 사진: assets/mates/ 의 01.webp, 02.webp ... data-count 는 사진 장수 (0이면 안 보임) -->
-    <div class="mates" id="matePhotos" data-count="7" role="img" aria-label="라인메이트와 함께한 현장 사진들" hidden></div>
+    <div class="mates" id="matePhotos" data-count="7" role="group" aria-label="라인메이트와 함께한 현장 사진들" hidden></div>
     </div>
   </div>
 </section>
@@ -1225,57 +1227,61 @@ function initMap(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape') set(false);});
 })();
 
-/* ===== 라인메이트 사진 — 여섯 칸이 아무렇게나 자리를 바꾸고, 사진이 더 있으면 새 사진으로 바뀜 ===== */
+/* ===== 라인메이트 사진 — 큰 사진 1장 + 작은 사진 줄. 화살표·작은 사진·손가락으로 넘김 ===== */
 (function(){
   var box=document.getElementById('matePhotos'), count=box?+box.dataset.count:0;
   if(!count) return;
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var tiles=[], wait=[], timer=null, seen=false, hover=false, last='';
-  function rand(n){return Math.floor(Math.random()*n);}
-  for(var i=1;i<=count;i++) wait.splice(rand(wait.length+1),0,i);
-  function put(t,s){
-    t.slot=s; t.el.className='mate s'+s;      /* 칸 위치는 CSS 의 .mate.s0 ~ .s5 */
+  var cur=0, settle=null, timer=null, seen=false, hover=false, touched=false;
+  function make(tag,cls,parent){var el=document.createElement(tag); el.className=cls; parent.appendChild(el); return el;}
+  var stage=make('div','mates-stage',box), track=make('div','mates-track',stage), thumbs=make('div','mates-thumbs',box);
+  function photo(i,alt,parent){
+    var img=new Image(); img.loading='lazy'; img.alt=alt;
+    img.src='assets/mates/'+(i<9?'0':'')+(i+1)+'.webp'; parent.appendChild(img);
   }
-  function fill(t){
-    var n=wait.shift(), old=t.img, oldN=t.n, img=new Image();
-    if(!n) return;
-    img.alt=''; t.img=img; t.n=n;
-    img.onload=function(){
-      t.box.appendChild(img); img.offsetWidth; img.classList.add('on');
-      if(old) setTimeout(function(){old.remove();},1000);
-    };
-    img.src='assets/mates/'+(n<10?'0':'')+n+'.webp';
-    if(oldN) wait.push(oldN);
+  function button(cls,label,parent,fn){
+    var b=make('button',cls,parent); b.type='button'; b.setAttribute('aria-label',label);
+    b.addEventListener('click',function(){touched=true; play(); fn();});
+    return b;
   }
-  function move(){
-    var a=rand(6), b=(a+1+rand(5))%6, key=Math.min(a,b)+'-'+Math.max(a,b);
-    if(key===last){move();return;}
-    last=key;
-    var s=tiles[a].slot;
-    tiles.forEach(function(t,k){t.el.style.zIndex=(k===a||k===b)?2:1;});
-    put(tiles[a],tiles[b].slot); put(tiles[b],s);
-    if(wait.length) fill(tiles[(a+1+rand(5))%6]);
+  function mark(i){
+    cur=i;
+    [].forEach.call(thumbs.children,function(b,k){
+      b.classList.toggle('on',k===i);
+      if(k===i) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current');
+    });
+    var t=thumbs.children[i];      /* 작은 사진 줄이 길면 지금 사진이 가운데 오게 */
+    thumbs.scrollTo({left:t.offsetLeft-thumbs.offsetLeft-(thumbs.clientWidth-t.offsetWidth)/2,behavior:still?'auto':'smooth'});
   }
+  function go(i){
+    i=(i+count)%count; mark(i);
+    track.scrollTo({left:i*track.clientWidth,behavior:still?'auto':'smooth'});
+  }
+  /* 가만히 두면 천천히 넘어가고, 한 번이라도 직접 넘기면 멈춤 */
   function play(){
     clearInterval(timer);
-    if(!still&&seen&&!hover) timer=setInterval(move,2300);
+    if(!still&&seen&&!hover&&!touched&&count>1) timer=setInterval(function(){go(cur+1);},4500);
   }
-  function start(){
-    for(var k=0;k<6;k++){
-      var el=document.createElement('div'), inner=document.createElement('div');
-      el.appendChild(inner); box.appendChild(el);
-      tiles.push({el:el,box:inner}); put(tiles[k],k); fill(tiles[k]);
-    }
-  }
+  for(var i=0;i<count;i++) (function(i){
+    photo(i,'라인메이트와 함께한 현장 사진 '+(i+1),track);
+    photo(i,'',button('',(i+1)+'번째 사진 보기',thumbs,function(){go(i);}));
+  })(i);
+  if(count>1){
+    button('mates-arrow prev','이전 사진',stage,function(){go(cur-1);});
+    button('mates-arrow next','다음 사진',stage,function(){go(cur+1);});
+  }else thumbs.hidden=true;
   box.hidden=false;
   document.getElementById('partnersLayout').classList.add('on');
+  mark(0);
+  track.addEventListener('scroll',function(){      /* 손가락으로 넘긴 뒤 작은 사진 표시 맞추기 */
+    clearTimeout(settle);
+    settle=setTimeout(function(){var i=Math.round(track.scrollLeft/track.clientWidth); if(i!==cur) mark(i);},140);
+  });
+  track.addEventListener('touchstart',function(){touched=true; play();},{passive:true});
+  window.addEventListener('resize',function(){track.scrollTo({left:cur*track.clientWidth,behavior:'auto'});});
   box.addEventListener('mouseenter',function(){hover=true;play();});
   box.addEventListener('mouseleave',function(){hover=false;play();});
-  new IntersectionObserver(function(es){          /* 화면에 보일 때만 불러오고 움직임 */
-    seen=es[es.length-1].isIntersecting;
-    if(seen&&!tiles.length) start();
-    play();
-  },{rootMargin:'200px'}).observe(box);
+  new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;play();}).observe(box);
 })();
 
 /* ===== 라인스토리 사진 — assets/story/ 의 01, 02 ... 10 을 차례로 보여줌 ===== */
