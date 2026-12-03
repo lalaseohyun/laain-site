@@ -49,6 +49,7 @@ $('loginForm').addEventListener('submit', async e => {
   }
   btn.disabled = false;
 });
+$('showPw').addEventListener('change', e => { $('pw').type = e.target.checked ? 'text' : 'password'; });
 $('logout').addEventListener('click', () => b.logout());
 
 /* ----- 시시콜콜 쓰기 ----- */

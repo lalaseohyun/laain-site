@@ -5,10 +5,10 @@ service cloud.firestore {
     // 라인 멤버 명단 (community/config.js 의 MEMBERS 와 같아야 함)
     function memberName() {
       return {
-        'lala@member.laain.kr': '라라',
-        'annie@member.laain.kr': '애니',
-        'euna@member.laain.kr': '으나',
-        'jjeoning@member.laain.kr': '쩌닝'
+        'ceo@laain.kr': '라라',
+        'mic@laain.kr': '애니',
+        'art@laain.kr': '으나',
+        'jin@laain.kr': '쩌닝'
       }.get(request.auth.token.get('email', ''), '');
     }
     function isMember() {

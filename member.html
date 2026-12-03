@@ -26,6 +26,7 @@ h2{font-family:var(--title);font-weight:700;font-size:20px;margin:52px 0 16px;}
 .who input:checked + .avatar{border-color:var(--accent);}
 .who input:focus-visible + .avatar{outline:2px solid var(--primary);outline-offset:2px;}
 #loginForm .c-btn{width:100%;margin:12px 0;}
+.show-pw{display:inline-flex;align-items:center;gap:7px;padding:10px 4px 0;font-size:14px;color:var(--muted);cursor:pointer;}
 .hello{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;}
 .compose{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;}
 .compose textarea{min-height:130px;resize:vertical;line-height:1.7;}
@@ -52,6 +53,7 @@ h2{font-family:var(--title);font-weight:700;font-size:20px;margin:52px 0 16px;}
     <form id="loginForm">
       <fieldset class="who" id="who" aria-label="닉네임"></fieldset>
       <input class="c-input" type="password" id="pw" inputmode="tel" placeholder="휴대폰번호" aria-label="휴대폰번호" autocomplete="current-password">
+      <label class="show-pw"><input type="checkbox" id="showPw"> 번호 보기</label>
       <button class="c-btn" type="submit">들어가기</button>
       <p class="c-status" id="loginStatus" role="status"></p>
     </form>
