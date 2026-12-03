@@ -270,6 +270,20 @@ section.block{padding:88px 0;}
 .partner-stats .stat-div{width:1px;height:48px;background:var(--border);}
 .stat-asof{font-size:13px;color:var(--muted);margin-top:8px;}
 
+/* ===== 인스타그램 ===== */
+.insta-sec{background:var(--surface);}
+.insta-body{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;}
+.insta-feed{container-type:inline-size;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff;}
+.insta-feed iframe{display:block;width:100%;border:none;height:calc(66.67cqw + 158px);}
+.insta-text .sec-head{margin-bottom:30px;}
+.insta-btn{
+  display:inline-block;font-family:var(--title-m);font-weight:500;font-size:15px;
+  background:var(--primary);color:var(--soft);padding:14px 26px;border-radius:10px;transition:transform .15s;
+}
+.insta-btn:hover{transform:translateY(-2px);}
+@media(max-width:520px){.insta-feed iframe{height:calc(66.67cqw + 148px);}}
+@media(max-width:880px){.insta-body{grid-template-columns:minmax(0,1fr);gap:34px;}.insta-text{order:-1;}}
+
 /* ===== cta / footer ===== */
 .cta{background:var(--primary);color:#fff;padding:74px 0;}
 .cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;}
@@ -739,6 +753,24 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   </div>
 </section>
 
+<!-- 인스타그램 : 공식 임베드라 새 게시물이 자동으로 반영됩니다 (최근 6개) -->
+<section class="block insta-sec" id="insta">
+  <div class="wrap insta-body">
+    <div class="insta-feed reveal">
+      <iframe id="instaFrame" src="https://www.instagram.com/laain.kr/embed/" title="라인교육연구소 인스타그램 최근 게시물" loading="lazy" scrolling="no"></iframe>
+    </div>
+    <div class="insta-text reveal">
+      <div class="sec-head">
+        <div class="top-dot"></div>
+        <h2>라인의 요즘 이야기</h2>
+        <div class="underline"></div>
+        <p class="desc">현장에서 만난 사람들과 배움의 순간을<br class="pc"> 인스타그램에 기록합니다.</p>
+      </div>
+      <a class="insta-btn" href="https://www.instagram.com/laain.kr" target="_blank" rel="noopener">인스타그램 @laain.kr 보러 가기</a>
+    </div>
+  </div>
+</section>
+
 <!-- CTA -->
 <section class="cta" id="contact">
   <div class="wrap">
@@ -770,7 +802,8 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
         <div class="label">CONTACT</div>
         <p>
           대표전화 : <span class="strong">063-237-5850</span><br>
-          문의 : <a href="mailto:ceo@laain.kr" class="strong">ceo@laain.kr</a>
+          문의 : <a href="mailto:ceo@laain.kr" class="strong">ceo@laain.kr</a><br>
+          인스타그램 : <a href="https://www.instagram.com/laain.kr" target="_blank" rel="noopener" class="strong">@laain.kr</a>
         </p>
       </div>
     </div>
