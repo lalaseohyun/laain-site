@@ -3,3 +3,6 @@
 @font-face{font-family:'SUIT';font-weight:400 500;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/static/woff2/SUIT-Medium.woff2') format('woff2');}
 @font-face{font-family:'SUIT';font-weight:600;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/static/woff2/SUIT-SemiBold.woff2') format('woff2');}
 @font-face{font-family:'SUIT';font-weight:700;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/static/woff2/SUIT-Bold.woff2') format('woff2');}
+
+/* 멤버 한 마디 손글씨: 그리운X국한박 글방구리체 (무료, 글꼴 파일 수정·판매 금지) https://www.griun.co.kr/fonts/banguri */
+@font-face{font-family:'Banguri';font-display:swap;src:url('https://cdn.jsdelivr.net/gh/fontbee/font@e6b5b32c0fc916235bf8a78e3d5156ae17124bd7/Griun/GeuriunXGukhanbakGeulbangGuri.woff2') format('woff2');}
