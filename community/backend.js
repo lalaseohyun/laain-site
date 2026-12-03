@@ -62,7 +62,7 @@ async function together(run) {
 
 /* 방문객 수: 오늘(한국 시간)과 누적. add 가 참이면 1을 더함 */
 const visitDoc = () => doc(db, 'meta', 'visits');
-export function koreaDay() {
+function koreaDay() {
   const d = new Date(Date.now() + 9 * 3600e3);
   return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
 }

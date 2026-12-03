@@ -142,15 +142,16 @@ async function notify(b) {
   }).catch(() => {});
 }
 
-/* 방문객 수: 한 기기에서 하루 한 번만 셈. 실제 주소(laain.kr)에서만 올라감 */
+/* 방문객 수: 들어올 때마다 1씩. 새로고침, 뒤로 가기, 우리 사이트 안에서 돌아온 것은 안 셈.
+   실제 주소(laain.kr)에서만 올라감 */
+function cameIn() {
+  const nav = performance.getEntriesByType('navigation')[0];
+  return (!nav || nav.type === 'navigate') && !document.referrer.startsWith(location.origin + '/');
+}
 async function showVisits() {
   try {
-    const b = await api(), day = String(b.koreaDay());
-    let seen = '';
-    try { seen = localStorage.getItem('laain-visit'); } catch (e) { /* 저장을 막아둔 기기 */ }
-    const add = /(^|\.)laain\.kr$/.test(location.hostname) && !navigator.webdriver && seen !== day;
-    const v = await b.visits(add);
-    if (add) try { localStorage.setItem('laain-visit', day); } catch (e) { /* 위와 같음 */ }
+    const b = await api();
+    const v = await b.visits(/(^|\.)laain\.kr$/.test(location.hostname) && !navigator.webdriver && cameIn());
     const n = x => x.toLocaleString('ko-KR');
     document.getElementById('visits').replaceChildren('오늘 ', el('b', '', n(v.today)), ' | 누적 ', el('b', '', n(v.total)));
   } catch (e) { console.error(e); }      /* 실패하면 숫자만 안 보임 */
