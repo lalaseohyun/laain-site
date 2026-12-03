@@ -329,7 +329,8 @@ section.block{padding:88px 0;}
 .review figcaption{min-height:24px;margin-top:10px;font-size:13.5px;color:var(--muted);text-align:right;}
 @font-face{font-family:'Galmuri14';src:url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri14.woff2') format('woff2');font-display:swap;}
 .gb{flex:1;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
-.gb.pixel,.gb.pixel :is(input,textarea,button){font-family:'Galmuri14',var(--body);}
+.gb.pixel,.gb.pixel :is(input,button){font-family:'Galmuri14',var(--body);}
+.gb.pixel textarea{font-family:'SejongGeulggot',var(--body);font-size:20px;line-height:1.5;}
 .gb-count{font-size:15px;color:var(--muted);white-space:nowrap;}
 .gb-count b{font-weight:400;color:#B4471F;}
 .gb-count.pixel{font-family:'Galmuri14',var(--body);}
@@ -362,7 +363,7 @@ section.block{padding:88px 0;}
 @media(max-width:880px){
   .gb-track{order:-1;}              /* 휴대폰(QR)에서는 쓰는 칸이 먼저 */
   .gb-list{flex:none;height:440px;}
-  :is(.gb-form,.gb-own) :is(input,textarea){font-size:16px !important;}
+  :is(.gb-form,.gb-own) input{font-size:16px !important;}
   .gb-form .gb-bar span{width:62px;}
 }
 
@@ -391,7 +392,8 @@ footer{background:var(--foot);color:var(--foot-text);padding:64px 0 30px;}
 .footer-col a{color:inherit;}
 .footer-col a:hover{color:var(--accent);}
 .footer-bottom{border-top:1px solid var(--foot-line);margin-top:48px;padding-top:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
-.footer-links{display:flex;gap:22px;font-size:13px;}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;}
+.footer-links span{color:#7C7A73;font-size:12.5px;}
 .footer-links a{color:var(--foot-text);}
 .footer-links a:hover{color:var(--foot-strong);}
 .copyright{font-size:12.5px;color:#7C7A73;letter-spacing:.02em;}
@@ -1006,6 +1008,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
     <div class="footer-bottom">
       <div class="footer-links">
         <a href="privacy.html">개인정보처리방침</a>
+        <span>방명록·시시콜콜 글꼴: 세종글꽃체(세종특별자치시)</span>
       </div>
       <div class="copyright">© 2026 LAAIN Education Research Institute. All rights reserved.</div>
     </div>
