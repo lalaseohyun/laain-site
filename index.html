@@ -262,8 +262,17 @@ section.block{padding:88px 0;}
 
 /* ===== partner network (layer 4) ===== */
 .partners-sec{background:var(--surface);}
-.partners-layout.on{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;}
-.mates{position:relative;aspect-ratio:1;}
+.partners-layout.on{display:grid;grid-template-columns:minmax(390px,1fr) 1.65fr;gap:40px;align-items:center;}
+/* 사진은 모두 가로 8:5. --x --y 는 칸 위치, --s 는 크기 (큰 칸 1개 + 작은 칸 5개) */
+.mates{position:relative;aspect-ratio:8/5;--w:33.3333%;}
+.mate{left:calc(var(--x)*var(--w));top:calc(var(--y)*33.3333%);width:calc(var(--s)*var(--w));height:calc(var(--s)*33.3333%);--s:1;}
+.mate.s0{--x:0;--y:0;--s:2;} .mate.s1{--x:2;--y:0;} .mate.s2{--x:2;--y:1;}
+.mate.s3{--x:0;--y:2;} .mate.s4{--x:1;--y:2;} .mate.s5{--x:2;--y:2;}
+@media(max-width:600px){   /* 스마트폰은 얼굴이 작아지지 않게 두 줄로 같은 크기 */
+  .mates{aspect-ratio:16/15;--w:50%;}
+  .mate.s0{--s:1;} .mate.s1{--x:1;--y:0;} .mate.s2{--x:0;--y:1;}
+  .mate.s3{--x:1;--y:1;} .mate.s4{--x:0;--y:2;} .mate.s5{--x:1;--y:2;}
+}
 .mate{position:absolute;padding:5px;transition:left .95s cubic-bezier(.6,0,.2,1),top .95s cubic-bezier(.6,0,.2,1),width .95s cubic-bezier(.6,0,.2,1),height .95s cubic-bezier(.6,0,.2,1);}
 .mate div{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:var(--soft);}
 .mate:nth-child(even) div{background:var(--accent);}
@@ -773,7 +782,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
       <p class="stat-asof">2026년 5월 기준</p>
     </div>
     <!-- 라인메이트 사진: assets/mates/ 의 01.webp, 02.webp ... data-count 는 사진 장수 (0이면 안 보임) -->
-    <div class="mates" id="matePhotos" data-count="0" role="img" aria-label="라인메이트와 함께한 현장 사진들" hidden></div>
+    <div class="mates" id="matePhotos" data-count="7" role="img" aria-label="라인메이트와 함께한 현장 사진들" hidden></div>
     </div>
   </div>
 </section>
@@ -1220,15 +1229,12 @@ function initMap(){
 (function(){
   var box=document.getElementById('matePhotos'), count=box?+box.dataset.count:0;
   if(!count) return;
-  var SLOTS=[[0,0,2],[2,0,1],[2,1,1],[0,2,1],[1,2,1],[2,2,1]], U=100/3;      /* 가로 · 세로 · 크기 (3×3 칸) */
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var tiles=[], wait=[], timer=null, seen=false, hover=false, last='';
   function rand(n){return Math.floor(Math.random()*n);}
   for(var i=1;i<=count;i++) wait.splice(rand(wait.length+1),0,i);
   function put(t,s){
-    t.slot=s;
-    t.el.style.left=SLOTS[s][0]*U+'%'; t.el.style.top=SLOTS[s][1]*U+'%';
-    t.el.style.width=t.el.style.height=SLOTS[s][2]*U+'%';
+    t.slot=s; t.el.className='mate s'+s;      /* 칸 위치는 CSS 의 .mate.s0 ~ .s5 */
   }
   function fill(t){
     var n=wait.shift(), old=t.img, oldN=t.n, img=new Image();
@@ -1257,7 +1263,7 @@ function initMap(){
   function start(){
     for(var k=0;k<6;k++){
       var el=document.createElement('div'), inner=document.createElement('div');
-      el.className='mate'; el.appendChild(inner); box.appendChild(el);
+      el.appendChild(inner); box.appendChild(el);
       tiles.push({el:el,box:inner}); put(tiles[k],k); fill(tiles[k]);
     }
   }
