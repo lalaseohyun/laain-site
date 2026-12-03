@@ -54,6 +54,10 @@ laain-site/
 - 방문객 수(오늘·누적)는 방명록 제목 옆에 나옵니다. 들어올 때마다 1씩 올라가고, 새로고침은 세지 않습니다.
 - 방명록 캐릭터는 `community/mini.js`, 글꼴은 Galmuri14(무료, OFL)입니다.
 
+## 글꼴
+
+- 제목은 Paperlogy, 설명 글은 SUIT입니다. SUIT 연결은 `fonts.css`, 설명 글 색은 `index.html`의 `--text`에서 바꿉니다.
+
 ## 라인메이트 사진
 
 - 원본은 `assets/mates/원본/`에 넣습니다(사이트에는 올라가지 않음).

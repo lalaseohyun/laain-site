@@ -1,0 +1,5 @@
+/* 본문 글꼴 SUIT (무료, OFL). 제목은 Paperlogy
+   500 = 목록·작은 글씨 / 600 = 제목 아래 설명 글 / 700 = 강조 */
+@font-face{font-family:'SUIT';font-weight:400 500;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/static/woff2/SUIT-Medium.woff2') format('woff2');}
+@font-face{font-family:'SUIT';font-weight:600;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/static/woff2/SUIT-SemiBold.woff2') format('woff2');}
+@font-face{font-family:'SUIT';font-weight:700;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/static/woff2/SUIT-Bold.woff2') format('woff2');}

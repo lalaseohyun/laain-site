@@ -18,11 +18,12 @@
   --line-soft:#E4E1D8;
   --title:'Paperlogy','Pretendard',sans-serif;
   --title-m:'Paperlogy','Pretendard',sans-serif;
-  --body:'KoPubWorld Dotum','Pretendard',-apple-system,sans-serif;
+  --body:'SUIT',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 body{
   font-family:var(--body);
+  font-weight:500;
   background:var(--bg);
   color:var(--primary);
   line-height:1.7;
