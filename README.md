@@ -58,6 +58,10 @@ laain-site/
 
 - 제목은 Paperlogy, 설명 글은 SUIT입니다. SUIT 연결은 `fonts.css`, 설명 글 색은 `index.html`의 `--text`에서 바꿉니다.
 
+## 전문분야 사진
+
+- 원본은 `assets/focus/원본/`(사이트에는 올라가지 않음), 줄인 사진은 `assets/focus/01.webp`(세로 860px) ~ `05.webp`(840×560)입니다.
+
 ## 라인메이트 사진
 
 - 원본은 `assets/mates/원본/`에 넣습니다(사이트에는 올라가지 않음).

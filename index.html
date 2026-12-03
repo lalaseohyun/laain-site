@@ -155,18 +155,23 @@ section.block{padding:88px 0;}
 .focus-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;}
 .focus-card{
   background:var(--surface);border:1px solid var(--border);border-radius:14px;
-  padding:30px 28px;transition:transform .2s,box-shadow .2s;
+  overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;
 }
 .focus-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(58,58,56,0.07);}
 .focus-card.lead-area{
   grid-row:span 2;background:var(--soft);border-color:#EAD49A;
-  display:flex;flex-direction:column;
 }
+.focus-photo{position:relative;aspect-ratio:3/2;background:var(--line-soft);}
+.focus-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.lead-area .focus-photo{flex:1;aspect-ratio:auto;min-height:300px;}      /* 큰 카드는 남는 높이를 사진이 채움 */
+.lead-area .focus-photo img{object-position:50% 45%;}
+.focus-info{padding:22px 24px 26px;}
+.lead-area .focus-info{padding:26px 28px 30px;}
 .focus-card .tag{
   display:inline-block;font-family:var(--title-m);font-weight:500;font-size:12px;
-  padding:4px 11px;border-radius:20px;margin-bottom:18px;letter-spacing:0.02em;
+  padding:4px 11px;border-radius:20px;margin-bottom:14px;letter-spacing:0.02em;
 }
-.lead-area .tag{background:var(--primary);color:var(--soft);align-self:flex-start;}
+.lead-area .tag{background:var(--primary);color:var(--soft);}
 .focus-card:not(.lead-area) .tag{background:#fff;border:1px solid var(--border);color:var(--muted);}
 .focus-card h3{font-family:var(--title-m);font-weight:500;font-size:21px;letter-spacing:-0.01em;margin-bottom:12px;}
 .lead-area h3{font-size:25px;}
@@ -467,6 +472,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   .nav ul.open li + li{border-top:1px solid var(--line-soft);}
   .nav ul.open a{display:block;padding:14px 0;font-size:16px;color:var(--primary);}
   .focus-grid{grid-template-columns:1fr;}
+  .lead-area .focus-photo{flex:none;aspect-ratio:1;min-height:0;}
   .focus-card.lead-area{grid-row:auto;}
   .method-list{grid-template-columns:1fr;}
   .member-grid{grid-template-columns:repeat(2,1fr);}
@@ -626,34 +632,49 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
 
     <div class="focus-grid">
       <div class="focus-card lead-area reveal">
-        <span class="tag">01 · 대표 전문분야</span>
-        <h3>농어촌·지역개발</h3>
-        <p>마을만들기, 농촌공간 재구조화, 취약지역 생활여건개조, 농촌공간정비, 주민자치, 주민공동학습회, 읍면발전계획 수립까지</p>
-        <p>농어촌 정책과 현장에 대한 이해를 바탕으로 농어촌 지역개발의 다양한 단계를 참여형으로 기획하고 운영합니다.</p>
+        <div class="focus-photo"><img src="assets/focus/01.webp" alt="마을회관에서 주민들과 농촌 기본계획을 이야기하는 모습" loading="lazy"></div>
+        <div class="focus-info">
+          <span class="tag">01 · 대표 전문분야</span>
+          <h3>농어촌·지역개발</h3>
+          <p>마을만들기, 농촌공간 재구조화, 취약지역 생활여건개조, 농촌공간정비, 주민자치, 주민공동학습회, 읍면발전계획 수립까지</p>
+          <p>농어촌 정책과 현장에 대한 이해를 바탕으로 농어촌 지역개발의 다양한 단계를 참여형으로 기획하고 운영합니다.</p>
+        </div>
       </div>
 
       <div class="focus-card reveal">
-        <span class="tag">02</span>
-        <h3>지역혁신·리빙랩</h3>
-        <p>우리동네 생활실험, 탄소중립, 통합돌봄, 골목 활성화, 디지털혁신 등 지역의 다양한 현안을 다룹니다. 문제를 직접 경험하는 사람들과 해결 방법을 찾고 현장에서 검증합니다.</p>
+        <div class="focus-photo"><img src="assets/focus/02.webp" alt="종이 상자로 만든 탄소자판기를 체험하는 현장" loading="lazy"></div>
+        <div class="focus-info">
+          <span class="tag">02</span>
+          <h3>지역혁신·리빙랩</h3>
+          <p>우리동네 생활실험, 탄소중립, 통합돌봄, 골목 활성화, 디지털혁신 등 지역의 다양한 현안을 다룹니다. 문제를 직접 경험하는 사람들과 해결 방법을 찾고 현장에서 검증합니다.</p>
+        </div>
       </div>
 
       <div class="focus-card reveal">
-        <span class="tag">03</span>
-        <h3>지역자원·문화콘텐츠</h3>
-        <p>지역관광, 문화도시, 로컬브랜딩 등 지역의 고유한 자원과 이를 활용하는 사람들에게 주목합니다. 지역의 사람, 장소, 이야기를 새로운 콘텐츠와 사업으로 발전시킵니다.</p>
+        <div class="focus-photo"><img src="assets/focus/03.webp" alt="주민들이 큰 종이에 함께 그림을 그리며 이야기하는 모습" loading="lazy"></div>
+        <div class="focus-info">
+          <span class="tag">03</span>
+          <h3>지역자원·문화콘텐츠</h3>
+          <p>지역관광, 문화도시, 로컬브랜딩 등 지역의 고유한 자원과 이를 활용하는 사람들에게 주목합니다. 지역의 사람, 장소, 이야기를 새로운 콘텐츠와 사업으로 발전시킵니다.</p>
+        </div>
       </div>
 
       <div class="focus-card reveal">
-        <span class="tag">04</span>
-        <h3>청년·정책참여</h3>
-        <p>청년정책포럼, 청년정책참여단, 청년 네트워크 등 청년의 생활과 일, 지역 정착에 관한 다양한 의제를 다룹니다. 청년들이 직접 필요한 정책을 제안하고 새로운 시도를 할 수 있도록 돕습니다.</p>
+        <div class="focus-photo"><img src="assets/focus/04.webp" alt="김제 청년 프로젝트에 참여한 청년들" loading="lazy"></div>
+        <div class="focus-info">
+          <span class="tag">04</span>
+          <h3>청년·정책참여</h3>
+          <p>청년정책포럼, 청년정책참여단, 청년 네트워크 등 청년의 생활과 일, 지역 정착에 관한 다양한 의제를 다룹니다. 청년들이 직접 필요한 정책을 제안하고 새로운 시도를 할 수 있도록 돕습니다.</p>
+        </div>
       </div>
 
       <div class="focus-card reveal">
-        <span class="tag">05</span>
-        <h3>조직·기관 전략수립</h3>
-        <p>기업, 공공기관, 중간지원조직의 역할과 방향을 함께 고민합니다. 구성원이 공감할 수 있는 비전과 미션, 현실적인 전략과제를 구체화합니다.</p>
+        <div class="focus-photo"><img src="assets/focus/05.webp" alt="손 모양 팻말을 들고 의견을 나누는 대규모 워크숍" loading="lazy"></div>
+        <div class="focus-info">
+          <span class="tag">05</span>
+          <h3>조직·기관 전략수립</h3>
+          <p>기업, 공공기관, 중간지원조직의 역할과 방향을 함께 고민합니다. 구성원이 공감할 수 있는 비전과 미션, 현실적인 전략과제를 구체화합니다.</p>
+        </div>
       </div>
     </div>
   </div>
