@@ -22,5 +22,6 @@ assets/_src-*
 
 # 가공 전 원본 사진 (사이트엔 줄인 사진만 사용)
 assets/mates/원본/
+assets/멤버글쓰기사진/
 assets/story/임시/
 assets/focus/원본/

@@ -15,8 +15,8 @@ export const firebaseConfig = {
 };
 
 export const MEMBERS = [
-  { name: '라라', email: 'ceo@laain.kr', photo: 'assets/member-ra.jpg', admin: true },
-  { name: '애니', email: 'mic@laain.kr', photo: 'assets/member-kim.jpg' },
-  { name: '으나', email: 'art@laain.kr', photo: 'assets/member-park.jpg' },
-  { name: '쩌닝', email: 'jin@laain.kr', photo: 'assets/member-lee.jpg' }
+  { name: '라라', email: 'ceo@laain.kr', photo: 'assets/avatar-ra.jpg', admin: true },
+  { name: '애니', email: 'mic@laain.kr', photo: 'assets/avatar-kim.jpg' },
+  { name: '으나', email: 'art@laain.kr', photo: 'assets/avatar-park.jpg' },
+  { name: '쩌닝', email: 'jin@laain.kr', photo: 'assets/avatar-lee.jpg' }
 ];
