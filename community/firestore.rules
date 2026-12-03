@@ -23,10 +23,23 @@ service cloud.firestore {
         && d.createdAt is timestamp;
     }
 
-    // 라인 시시콜콜: 읽기는 누구나, 쓰기는 멤버, 삭제는 본인 글만
+    // 방명록 글의 자리들
+    function at(col, id) { return /databases/$(database)/documents/$(col)/$(id); }
+    // 같은 요청 안에서 그 글의 비밀번호를 새로 맞혔는지 (proofs 는 비밀번호를 알아야만 만들 수 있고,
+    // 전에 만들어 둔 것은 소용없도록 '방금 생긴 것'만 인정)
+    function proven(id) {
+      return !exists(at('proofs', id)) && existsAfter(at('proofs', id));
+    }
+
+    // 라인 시시콜콜: 읽기는 누구나, 쓰기는 멤버, 수정(내용만)과 삭제는 본인 글만
     match /posts/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 10;
+      allow update: if isMember() && resource.data.author == memberName()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000;
       allow create: if isMember()
         && request.resource.data.keys().hasOnly(['author', 'text', 'photo', 'createdAt'])
         && request.resource.data.author == memberName()
@@ -39,20 +52,44 @@ service cloud.firestore {
       allow delete: if isMember() && resource.data.author == memberName();
     }
 
-    // 라인에게 한 마디 - 확인 대기: 남기기는 누구나, 보기와 삭제는 멤버만
-    match /pending/{id} {
-      allow create: if validNote(['name', 'text', 'mini', 'createdAt'])
-        && request.resource.data.createdAt == request.time;
-      allow read, delete: if isMember();
+    // 방명록 비밀번호: 풀 수 없게 바꾼 값만 저장하고 아무도 읽을 수 없음
+    match /keys/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['hash'])
+        && request.resource.data.hash is string && request.resource.data.hash.size() == 64
+        && !exists(at('notes', id)) && !exists(at('pending', id)) && existsAfter(at('pending', id));
+      allow delete: if isMember() || (!exists(at('notes', id)) && !exists(at('pending', id)));
+    }
+    match /proofs/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['proof'])
+        && request.resource.data.proof is string
+        && hashing.sha256(request.resource.data.proof).toHexString().lower() == get(at('keys', id)).data.hash;
+      allow delete: if true;
     }
 
-    // 라인에게 한 마디 - 공개된 글: 읽기는 누구나, 공개와 삭제는 멤버만
+    // 방명록 - 확인 대기: 남기기는 누구나, 보기는 멤버만, 고치기와 삭제는 비밀번호를 아는 사람
+    match /pending/{id} {
+      allow create: if request.resource.data.createdAt == request.time && (
+        // 새 글
+        (validNote(['name', 'text', 'mini', 'createdAt'])
+          && !exists(at('keys', id)) && existsAfter(at('keys', id)))
+        // 공개된 글을 고침: 공개함에서 빠지고 번호는 그대로
+        || (validNote(['name', 'text', 'mini', 'no', 'createdAt']) && proven(id)
+          && request.resource.data.no == get(at('notes', id)).data.no
+          && !existsAfter(at('notes', id))));
+      allow update: if validNote(['name', 'text', 'mini', 'no', 'createdAt']) && proven(id)
+        && request.resource.data.get('no', 0) == resource.data.get('no', 0)
+        && request.resource.data.createdAt == request.time;
+      allow read: if isMember();
+      allow delete: if isMember() || proven(id);
+    }
+
+    // 방명록 - 공개된 글: 읽기는 누구나, 공개는 멤버만, 삭제는 멤버와 비밀번호를 아는 사람
     match /notes/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 30;
       allow create: if isMember() && validNote(['name', 'text', 'mini', 'no', 'createdAt'])
         && request.resource.data.no is int && request.resource.data.no > 0;
-      allow delete: if isMember();
+      allow delete: if isMember() || proven(id);
     }
 
     // 새 글 알림 메일을 12시간에 한 번으로 제한

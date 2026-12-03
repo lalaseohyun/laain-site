@@ -115,17 +115,33 @@ const remove = (cls, ask, run, after) => button('삭제', cls, btn => { if (conf
 function showPending() {
   return pager({
     box: $('pending'), load: b.listPending, size: 20, empty: '기다리는 글이 없어요.',
-    render: (n, list) => list.append(guestCard(n,
+    render: (n, list) => list.append(guestCard({ ...n, label: n.no ? 'No.' + n.no + ' 고친 글' : '새 글' },
       button('공개', 'c-btn small', btn => act(btn, () => b.approve(n), () => { showPending(); showNotes(); })),
       remove('c-btn line small', '이 글을 삭제할까요? 되돌릴 수 없어요.', () => b.deletePending(n.id), showPending)))
   });
+}
+/* 내 글 고치기 (내용만. 사진을 바꾸려면 지우고 다시 올림) */
+function editPost(card, p) {
+  if (card.querySelector('.post-edit')) return;
+  const box = el('div', 'post-edit'), t = el('textarea', 'c-input'), row = el('div', 'gb-actions');
+  t.maxLength = 2000; t.value = p.text; t.setAttribute('aria-label', '고칠 내용');
+  row.append(
+    button('저장', 'c-btn small', btn => {
+      const text = t.value.trim();
+      if (text) act(btn, () => b.editPost(p.id, text), showPosts); else t.focus();
+    }),
+    button('취소', 'c-btn line small', () => box.remove()));
+  box.append(t, row);
+  card.querySelector('.post-head').after(box);
+  t.focus();
 }
 function showPosts() {
   return pager({
     box: $('posts'), load: b.listPosts, size: 5, empty: '아직 올라온 이야기가 없어요.',
     render: (p, list) => {
-      const c = postCard(p, p.author === me.name
-        && remove('text-btn', '이 글을 삭제할까요? 되돌릴 수 없어요.', () => b.deletePost(p.id), showPosts));
+      const c = postCard(p, ...(p.author === me.name ? [
+        button('수정', 'text-btn', () => editPost(c, p)),
+        remove('text-btn', '이 글을 삭제할까요? 되돌릴 수 없어요.', () => b.deletePost(p.id), showPosts)] : []));
       list.append(c); clamp(c);
     }
   });

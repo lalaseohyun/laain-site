@@ -23,7 +23,7 @@ export function button(text, cls, onClick) {
   return b;
 }
 /* 시시콜콜 글 하나: 프로필 사진 · 닉네임 · 시간 / 내용 / 큰 사진 */
-export function postCard(p, action) {
+export function postCard(p, ...actions) {
   const card = el('article', 'post');
   const head = el('div', 'post-head');
   const m = MEMBERS.find(x => x.name === p.author);
@@ -35,7 +35,7 @@ export function postCard(p, action) {
   const who = el('div', 'post-who');
   who.append(el('b', '', p.author), el('time', '', timeAgo(p.createdAt)));
   head.append(who);
-  if (action) head.append(action);
+  head.append(...actions);
   const text = el('p', 'post-text', p.text);
   card.append(head, text);
   if (p.photo && p.photo.startsWith('data:image/')) {
@@ -57,7 +57,7 @@ export function guestCard(n, ...actions) {
   const p = x => String(x).padStart(2, '0'), d = n.createdAt;
   const c = el('article', 'gb-entry'), bar = el('div', 'gb-bar'), body = el('div', 'gb-body'), pic = el('div', 'gb-pic');
   bar.append(
-    el('span', 'gb-no', n.no ? 'No.' + n.no : '확인 중'), el('b', '', n.name),
+    el('span', 'gb-no', n.label || 'No.' + n.no), el('b', '', n.name),
     el('time', '', `(${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())})`));
   pic.append(miniSvg(n.mini));
   body.append(pic, el('p', 'gb-text', n.text));

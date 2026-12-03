@@ -1,5 +1,5 @@
 /* 메인 페이지: 라인 시시콜콜(읽기) + 라인에게 한 마디(쓰기·읽기) */
-import { pager, postCard, clamp, guestCard } from './ui.js';
+import { el, button, pager, postCard, clamp, guestCard } from './ui.js';
 import { MINIS, miniSvg } from './mini.js';
 
 const feed = document.getElementById('feed');
@@ -35,7 +35,7 @@ near(form, () => {
   document.getElementById('guestbook').classList.add('pixel');   /* 픽셀 글꼴은 이때 내려받음 */
   start(wall, b => pager({
     box: wall, load: b.listNotes, size: 10, empty: '첫 번째 한 마디를 남겨주세요.',
-    render: (n, list) => list.append(guestCard(n))
+    render: (n, list) => list.append(guest(n, b))
   }));
 });
 
@@ -49,23 +49,71 @@ document.getElementById('miniPrev').addEventListener('click', () => pick(-1));
 document.getElementById('miniNext').addEventListener('click', () => pick(1));
 pick(0);
 
+const say = (t, ok) => { status.textContent = t; status.classList.toggle('ok', !!ok); };
+const tidy = t => t.trim().replace(/\s*\n\s*/g, '\n');
+
+/* 방명록 글 + 쓴 사람이 비밀번호로 수정·삭제 */
+function guest(n, b) {
+  const card = guestCard(n, button('수정', 'text-btn', () => open(true)), button('삭제', 'text-btn', () => open(false)));
+  function open(edit) {
+    const old = card.querySelector('.gb-own');
+    if (old) old.remove();
+    const f = el('form', 'gb-own'), row = el('div', 'gb-own-row'), pw = el('input'), msg = el('p', 'c-status');
+    const go = el('button', 'c-btn small', edit ? '고치기' : '삭제하기');
+    const text = el('textarea');
+    text.maxLength = 100; text.value = n.text; text.setAttribute('aria-label', '고칠 내용');
+    pw.type = 'password'; pw.maxLength = 30; pw.placeholder = '비밀번호'; pw.autocomplete = 'off';
+    pw.setAttribute('aria-label', '비밀번호');
+    msg.setAttribute('role', 'status');
+    row.append(pw, go, button('취소', 'c-btn line small', () => f.remove()));
+    if (edit) f.append(text);
+    f.append(row, msg);
+    card.append(f);
+    (edit ? text : pw).focus();
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const t = tidy(text.value);
+      if (!t) { msg.textContent = '내용을 적어주세요.'; return; }
+      if (!pw.value) { msg.textContent = '글을 남길 때 정한 비밀번호를 적어주세요.'; pw.focus(); return; }
+      go.disabled = true; msg.textContent = '';
+      try {
+        if (edit) {
+          await b.editMine(n, t, pw.value);
+          card.replaceWith(guest({ ...n, text: t, waiting: true, label: '확인 중', createdAt: new Date() }, b));
+          say('고쳤어요. 확인한 뒤 다시 공개됩니다.', true);
+          notify(b);
+        } else {
+          await b.deleteMine(n, pw.value);
+          card.remove();
+          say('삭제했어요.', true);
+        }
+      } catch (err) {
+        console.error(err);
+        go.disabled = false;
+        msg.textContent = err.code === 'permission-denied' ? '비밀번호가 맞지 않아요.' : '처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      }
+    });
+  }
+  return card;
+}
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const f = form.elements, btn = form.querySelector('[type=submit]');
-  const name = f.nick.value.trim(), text = f.note.value.trim().replace(/\s*\n\s*/g, '\n');
-  const say = (t, ok) => { status.textContent = t; status.classList.toggle('ok', !!ok); };
+  const name = f.nick.value.trim(), text = tidy(f.note.value), pw = f.pass.value;
   if (!name || !text) { say('닉네임과 하고 싶은 말을 모두 적어주세요.'); (name ? f.note : f.nick).focus(); return; }
+  if (pw.length < 4) { say('비밀번호를 4자 이상 적어주세요. 나중에 수정하거나 삭제할 때 필요해요.'); f.pass.focus(); return; }
   const thanks = () => { form.reset(); say('고맙습니다! 확인한 뒤 이곳에 올려드릴게요.', true); };
   if (f.website.value) { thanks(); return; }          /* 자동 광고 프로그램이 채우는 숨은 칸 */
   btn.disabled = true; say('남기는 중…');
   try {
     const b = await api();
     if (!b.ready) throw new Error('not configured');
-    await b.sendNote(name, text, mini);
+    const id = await b.sendNote(name, text, mini, pw);
     thanks();
     const list = wall.querySelector('.list');      /* 쓴 사람 화면에는 '확인 중'으로 바로 보여줌 */
     if (list) {
-      list.prepend(guestCard({ name, text, mini, createdAt: new Date() }));
+      list.prepend(guest({ id, name, text, mini, waiting: true, label: '확인 중', createdAt: new Date() }, b));
       wall.querySelector('.list-msg').textContent = '';
       wall.scrollTop = 0;
     }
