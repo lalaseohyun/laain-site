@@ -38,7 +38,10 @@ h2{font-family:var(--title);font-weight:700;font-size:20px;margin:52px 0 16px;}
 .post-edit textarea{min-height:120px;resize:vertical;line-height:1.7;}
 #photo{position:absolute;opacity:0;pointer-events:none;}
 #photo:focus-visible + label{outline:2px solid var(--primary);outline-offset:2px;}
-#pending .gb-entry,#notes .gb-entry{border:1px solid var(--border);padding:10px;}
+.admin-note{font-size:14px;color:var(--muted);margin:-8px 0 16px;}
+#notes .gb-entry{border:1px solid var(--border);padding:10px;}
+.note-edit{display:grid;gap:10px;padding-top:10px;}
+.note-edit textarea{height:100px;resize:none;line-height:1.7;}
 </style>
 </head>
 <body>
@@ -83,14 +86,14 @@ h2{font-family:var(--title);font-weight:700;font-size:20px;margin:52px 0 16px;}
       <p class="c-status" id="postStatus" role="status"></p>
     </form>
 
-    <h2>확인을 기다리는 한 마디</h2>
-    <div id="pending"></div>
-
     <h2>라인 시시콜콜</h2>
     <div id="posts"></div>
 
-    <h2>공개된 한 마디</h2>
-    <div id="notes"></div>
+    <div id="admin" hidden>
+      <h2>홈페이지 방명록 관리</h2>
+      <p class="admin-note">비공개 글도 여기에서는 내용이 보입니다. 수정과 삭제는 바로 홈페이지에 반영돼요.</p>
+      <div id="notes"></div>
+    </div>
   </section>
 </main>
 <script type="module" src="community/member.js"></script>

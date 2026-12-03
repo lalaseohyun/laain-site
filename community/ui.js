@@ -52,15 +52,27 @@ export function clamp(card) {
   if (t.scrollHeight <= t.clientHeight + 2) { t.classList.remove('clamp'); return; }
   t.after(button('더 보기', 'text-btn', b => { t.classList.remove('clamp'); b.remove(); }));
 }
+export const tidy = t => t.trim().replace(/\s*\n\s*/g, '\n');
+/* 광고 글 막기: 인터넷 주소나 휴대폰번호가 있으면 안 받음 (firestore.rules 의 clean 과 같은 기준) */
+export const blocked = t => /https?:|www[.]|[.](com|net|org|kr|io|me|gg|ly|xyz|top|shop|site|info|biz|co|cc|tv|vip|link|click|app|store|online|club)([^a-z]|$)|01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4}/.test(t.toLowerCase());
+export const BLOCKED_MSG = '광고 글을 막기 위해 인터넷 주소와 전화번호는 남길 수 없어요.';
+export function hiddenCheck(on) {
+  const l = el('label', 'gb-hide'), c = el('input');
+  c.type = 'checkbox'; c.checked = !!on;
+  l.append(c, ' 비공개');
+  return { label: l, get on() { return c.checked; } };
+}
 /* 방명록 글 하나: 번호 · 닉네임 · 날짜 띠 / 캐릭터 + 내용 */
 export function guestCard(n, ...actions) {
   const p = x => String(x).padStart(2, '0'), d = n.createdAt;
   const c = el('article', 'gb-entry'), bar = el('div', 'gb-bar'), body = el('div', 'gb-body'), pic = el('div', 'gb-pic');
   bar.append(
-    el('span', 'gb-no', n.label || 'No.' + n.no), el('b', '', n.name),
+    el('span', 'gb-no', 'No.' + n.no), el('b', '', n.name),
     el('time', '', `(${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())})`));
   pic.append(miniSvg(n.mini));
-  body.append(pic, el('p', 'gb-text', n.text));
+  const locked = n.hidden && !n.text;
+  if (n.hidden) bar.append(el('span', 'gb-lock', '비공개'));
+  body.append(pic, el('p', locked ? 'gb-text locked' : 'gb-text', locked ? '비공개 글입니다.' : n.text));
   c.append(bar, body);
   if (actions.length) {
     const row = el('div', 'gb-actions');

@@ -31,6 +31,10 @@
 .gb-pic{flex:none;width:92px;height:96px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);}
 .gb-pic svg{display:block;width:72px;}
 .gb-text{flex:1;min-width:0;font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;}
+.gb-text.locked{color:var(--muted);}
+.gb-lock{font-size:13px;color:var(--muted);border:1px solid #D9C79E;padding:0 6px;}
+.gb-hide{display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;cursor:pointer;}
+.gb-hide input{width:17px;height:17px;accent-color:var(--primary);}
 .gb-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:10px;}
 
 /* 입력칸 · 버튼 */

@@ -3,7 +3,7 @@ import { firebaseConfig, MEMBERS } from './config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {
   getFirestore, collection, doc, query, orderBy, limit, startAfter,
-  getDocs, addDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp
+  getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-lite.js';
 
 export const ready = !!firebaseConfig.projectId;
@@ -34,32 +34,49 @@ async function secret(id, pw) {
   const key = await crypto.subtle.importKey('raw', bytes(pw), 'PBKDF2', false, ['deriveBits']);
   return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(id), iterations: 200000 }, key, 256));
 }
-export async function sendNote(name, text, mini, pw) {
-  const ref = doc(collection(db, 'pending')), b = writeBatch(db);
-  b.set(doc(db, 'keys', ref.id), { hash: hex(await crypto.subtle.digest('SHA-256', bytes(await secret(ref.id, pw)))) });
-  b.set(ref, { name, text, mini, createdAt: serverTimestamp() });
-  await b.commit();
-  return ref.id;
+/* 글을 남기면 바로 공개. 번호(No.)는 meta/count 로 하나씩 올림.
+   비공개 글의 내용은 notes 가 아니라 관리자만 읽는 secrets 에 따로 둠 */
+export async function sendNote(name, text, mini, hidden, pw) {
+  const ref = doc(collection(db, 'notes')), count = doc(db, 'meta', 'count');
+  const hash = hex(await crypto.subtle.digest('SHA-256', bytes(await secret(ref.id, pw))));
+  for (let left = 6; ; left--) {
+    try {
+      const no = await runTransaction(db, async t => {
+        const c = await t.get(count), n = (c.exists() ? c.data().no : 0) + 1;
+        t.set(count, { no: n, last: ref.id });
+        t.set(doc(db, 'keys', ref.id), { hash });
+        t.set(ref, { name, text: hidden ? '' : text, mini, no: n, hidden, createdAt: serverTimestamp() });
+        if (hidden) t.set(doc(db, 'secrets', ref.id), { text });
+        return n;
+      });
+      return { id: ref.id, no };
+    } catch (e) {                      /* 여러 명이 동시에 남겨 번호가 겹치면 잠깐 뒤 다시 */
+      if (!left) throw e;
+      await new Promise(r => setTimeout(r, 150 + Math.random() * 600));
+    }
+  }
 }
-/* waiting: 아직 확인 중인 글. 고친 글은 다시 확인 대기함으로 감 (번호는 그대로) */
-async function proven(n, pw, change) {
+function change(b, n, text, hidden) {
+  b.update(doc(db, 'notes', n.id), { text: hidden ? '' : text, hidden });
+  if (hidden) b.set(doc(db, 'secrets', n.id), { text });
+  else if (n.hidden) b.delete(doc(db, 'secrets', n.id));
+}
+function drop(b, n) {
+  b.delete(doc(db, 'notes', n.id));
+  if (n.hidden) b.delete(doc(db, 'secrets', n.id));
+}
+/* 쓴 사람: 비밀번호를 맞혀야 수정·삭제 */
+async function proven(n, pw, run) {
   const pass = doc(db, 'proofs', n.id), b = writeBatch(db);
   b.set(pass, { proof: await secret(n.id, pw) });
-  change(b);
+  run(b);
   await deleteDoc(pass);            /* 지난번에 못 지운 것이 있으면 치우고 */
   await b.commit();
   await deleteDoc(pass).catch(() => {});   /* 쓴 것은 바로 지움 */
 }
-export async function editMine(n, text, pw) {
-  const data = { name: n.name, text, mini: n.mini, createdAt: serverTimestamp() };
-  if (n.no) data.no = n.no;
-  await proven(n, pw, b => {
-    b.set(doc(db, 'pending', n.id), data);
-    if (!n.waiting) b.delete(doc(db, 'notes', n.id));
-  });
-}
+export const editMine = (n, text, hidden, pw) => proven(n, pw, b => change(b, n, text, hidden));
 export async function deleteMine(n, pw) {
-  await proven(n, pw, b => b.delete(doc(db, n.waiting ? 'pending' : 'notes', n.id)));
+  await proven(n, pw, b => drop(b, n));
   deleteDoc(doc(db, 'keys', n.id)).catch(() => {});
 }
 
@@ -92,24 +109,17 @@ export const addPost = (author, text, photo) =>
   addDoc(collection(db, 'posts'), { author, text, photo, createdAt: serverTimestamp() });
 export const editPost = (id, text) => updateDoc(doc(db, 'posts', id), { text });
 export const deletePost = id => deleteDoc(doc(db, 'posts', id));
-export const listPending = (size, after) => page('pending', size, after);
-function removeNote(from, id) {
+
+/* ----- 방명록 관리자(라라)만 ----- */
+export const readSecret = async id => (await getDoc(doc(db, 'secrets', id))).data().text;
+export function editNote(n, text, hidden) {
   const b = writeBatch(db);
-  b.delete(doc(db, from, id));
-  b.delete(doc(db, 'keys', id));
+  change(b, n, text, hidden);
   return b.commit();
 }
-export const deletePending = id => removeNote('pending', id);
-export const deleteNote = id => removeNote('notes', id);
-/* 공개: 다음 번호(No.)를 붙여 대기함에서 공개함으로 옮김 (둘 다 되거나 둘 다 안 되거나) */
-export async function approve(note) {
-  const top = async name => ((await page(name, 1, null, 'no')).items[0] || { no: 0 }).no;
-  const no = note.no || Math.max(await top('notes'), await top('pending')) + 1;
+export function deleteNote(n) {
   const b = writeBatch(db);
-  b.set(doc(db, 'notes', note.id), {
-    name: note.name, text: note.text, mini: note.mini || 0,
-    no, createdAt: note.createdAt
-  });
-  b.delete(doc(db, 'pending', note.id));
+  drop(b, n);
+  b.delete(doc(db, 'keys', n.id));
   return b.commit();
 }

@@ -1,6 +1,6 @@
-/* 멤버 페이지: 로그인 · 시시콜콜 쓰기 · 한 마디 확인 */
+/* 멤버 페이지: 로그인 · 시시콜콜 쓰기 · 방명록 관리(라라만) */
 import { MEMBERS } from './config.js';
-import { el, button, pager, postCard, clamp, guestCard } from './ui.js';
+import { el, button, pager, postCard, clamp, guestCard, tidy, blocked, BLOCKED_MSG, hiddenCheck } from './ui.js';
 
 const $ = id => document.getElementById(id);
 const say = (id, t, ok) => { $(id).textContent = t; $(id).classList.toggle('ok', !!ok); };
@@ -22,7 +22,7 @@ try {
     $('loading').hidden = true;
     $('loginView').hidden = !!m;
     $('memberView').hidden = !m;
-    if (m) { $('helloName').textContent = m.name + '님, 반가워요'; showPending(); showPosts(); showNotes(); }
+    if (m) { $('helloName').textContent = m.name + '님, 반가워요'; showPosts(); $('admin').hidden = !m.admin; if (m.admin) showNotes(); }
   });
 } catch (e) {
   console.error(e);
@@ -112,14 +112,6 @@ async function act(btn, run, after) {
 }
 const remove = (cls, ask, run, after) => button('삭제', cls, btn => { if (confirm(ask)) act(btn, run, after); });
 
-function showPending() {
-  return pager({
-    box: $('pending'), load: b.listPending, size: 20, empty: '기다리는 글이 없어요.',
-    render: (n, list) => list.append(guestCard({ ...n, label: n.no ? 'No.' + n.no + ' 고친 글' : '새 글' },
-      button('공개', 'c-btn small', btn => act(btn, () => b.approve(n), () => { showPending(); showNotes(); })),
-      remove('c-btn line small', '이 글을 삭제할까요? 되돌릴 수 없어요.', () => b.deletePending(n.id), showPending)))
-  });
-}
 /* 내 글 고치기 (내용만. 사진을 바꾸려면 지우고 다시 올림) */
 function editPost(card, p) {
   if (card.querySelector('.post-edit')) return;
@@ -146,10 +138,36 @@ function showPosts() {
     }
   });
 }
+/* 방명록 관리: 비공개 글은 내용을 따로 읽어와서 보여줌 */
 function showNotes() {
   return pager({
-    box: $('notes'), load: b.listNotes, size: 10, empty: '아직 공개된 글이 없어요.',
-    render: (n, list) => list.append(guestCard(n,
-      remove('c-btn line small', '홈페이지에서 삭제할까요? 되돌릴 수 없어요.', () => b.deleteNote(n.id), showNotes)))
+    box: $('notes'), size: 10, empty: '아직 남겨진 글이 없어요.',
+    load: async (size, next) => {
+      const r = await b.listNotes(size, next);
+      await Promise.all(r.items.map(async n => { if (n.hidden) n.text = await b.readSecret(n.id); }));
+      return r;
+    },
+    render: (n, list) => {
+      const c = guestCard(n,
+        button('수정', 'c-btn line small', () => editNote(c, n)),
+        remove('c-btn line small', n.name + '님의 글을 삭제할까요? 되돌릴 수 없어요.', () => b.deleteNote(n), showNotes));
+      list.append(c);
+    }
   });
+}
+function editNote(card, n) {
+  if (card.querySelector('.note-edit')) return;
+  const box = el('div', 'note-edit'), t = el('textarea', 'c-input'), hide = hiddenCheck(n.hidden), row = el('div', 'gb-actions');
+  t.maxLength = 100; t.value = n.text; t.setAttribute('aria-label', '고칠 내용');
+  row.append(
+    button('저장', 'c-btn small', btn => {
+      const text = tidy(t.value);
+      if (!text) { t.focus(); return; }
+      if (blocked(text)) { alert(BLOCKED_MSG); return; }
+      act(btn, () => b.editNote(n, text, hide.on), showNotes);
+    }),
+    button('취소', 'c-btn line small', () => box.remove()));
+  box.append(t, hide.label, row);
+  card.append(box);
+  t.focus();
 }

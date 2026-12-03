@@ -303,7 +303,7 @@ section.block{padding:88px 0;}
 :is(.gb-form,.gb-own) :is(input,textarea):focus{outline:2px solid var(--accent);outline-offset:0;}
 .gb-entry .text-btn{padding:4px 5px;}
 .gb-own{display:grid;gap:8px;background:var(--bg);padding:10px;margin-top:6px;}
-.gb-own :is(input,textarea){min-width:0;font-size:15px;line-height:1.7;color:var(--primary);background:var(--surface);border:1px solid var(--border);padding:6px 10px;}
+.gb-own :is(input:not([type=checkbox]),textarea){min-width:0;font-size:15px;line-height:1.7;color:var(--primary);background:var(--surface);border:1px solid var(--border);padding:6px 10px;}
 .gb-own textarea{width:100%;height:92px;resize:none;}
 .gb-own-row{display:flex;gap:6px;}
 .gb-own-row input{flex:1;width:0;}
@@ -315,7 +315,7 @@ section.block{padding:88px 0;}
 .gb-turn button{flex:1;height:36px;font-size:15px;line-height:1;color:var(--primary);background:var(--soft);border:1px solid var(--border);border-top:none;cursor:pointer;}
 .gb-turn button + button{border-left:none;}
 .gb-send{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 4px 0;}
-.gb-send p{font-family:var(--body);font-size:13px;line-height:1.6;color:var(--muted);}
+.gb-guide{font-family:var(--body);font-size:13px;line-height:1.6;color:var(--muted);padding:8px 4px 0;}
 .gb-send .c-btn{flex:none;border-radius:4px;border:1px solid #D9AE00;padding:10px 20px;}
 .gb-form .c-status:empty{display:none;}
 .gb-form .c-status{padding:8px 4px 0;}
@@ -820,7 +820,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   </div>
 </section>
 
-<!-- 라인에게 한 마디 : 왼쪽은 후기(여기에 직접 입력), 오른쪽은 방명록(누구나 남기고, 멤버가 member.html 에서 공개를 누르면 보임). QR 주소는 laain.kr/#hello -->
+<!-- 라인에게 한 마디 : 왼쪽은 후기(여기에 직접 입력), 오른쪽은 방명록(누구나 남기면 바로 보임. 관리는 member.html 에서 라라만). QR 주소는 laain.kr/#hello -->
 <section class="block" id="hello">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -861,9 +861,10 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
             </div>
             <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="gb-send">
-              <p>라인 멤버가 확인한 뒤 공개됩니다. 비밀번호는 수정·삭제할 때 필요해요. 실명이나 연락처는 적지 말아주세요. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침</a></p>
+              <label class="gb-hide"><input type="checkbox" name="hidden"> 비공개로 남기기</label>
               <button class="c-btn" type="submit">남기기</button>
             </div>
+            <p class="gb-guide">비공개 글은 다른 사람에게 닉네임만 보여요. 비밀번호는 수정·삭제할 때 필요합니다. 실명이나 연락처는 적지 말아주세요. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침</a></p>
             <p class="c-status" id="noteStatus" role="status"></p>
           </form>
           <div class="gb-list"><div class="gb-scroll" id="noteWall" tabindex="0" role="region" aria-label="방명록"><p class="list-msg">불러오는 중…</p></div></div>

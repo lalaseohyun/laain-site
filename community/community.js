@@ -1,5 +1,5 @@
 /* 메인 페이지: 라인 시시콜콜(읽기) + 라인에게 한 마디(쓰기·읽기) */
-import { el, button, pager, postCard, clamp, guestCard } from './ui.js';
+import { el, button, pager, postCard, clamp, guestCard, tidy, blocked, BLOCKED_MSG, hiddenCheck } from './ui.js';
 import { MINIS, miniSvg } from './mini.js';
 
 const feed = document.getElementById('feed');
@@ -50,7 +50,6 @@ document.getElementById('miniNext').addEventListener('click', () => pick(1));
 pick(0);
 
 const say = (t, ok) => { status.textContent = t; status.classList.toggle('ok', !!ok); };
-const tidy = t => t.trim().replace(/\s*\n\s*/g, '\n');
 
 /* 방명록 글 + 쓴 사람이 비밀번호로 수정·삭제 */
 function guest(n, b) {
@@ -60,28 +59,29 @@ function guest(n, b) {
     if (old) old.remove();
     const f = el('form', 'gb-own'), row = el('div', 'gb-own-row'), pw = el('input'), msg = el('p', 'c-status');
     const go = el('button', 'c-btn small', edit ? '고치기' : '삭제하기');
-    const text = el('textarea');
+    const text = el('textarea'), hide = hiddenCheck(n.hidden);
+    if (n.hidden) text.placeholder = '비공개 글은 이곳에 다시 보여드리지 않아요. 내용을 새로 적어주세요.';
     text.maxLength = 100; text.value = n.text; text.setAttribute('aria-label', '고칠 내용');
     pw.type = 'password'; pw.maxLength = 30; pw.placeholder = '비밀번호'; pw.autocomplete = 'off';
     pw.setAttribute('aria-label', '비밀번호');
     msg.setAttribute('role', 'status');
     row.append(pw, go, button('취소', 'c-btn line small', () => f.remove()));
-    if (edit) f.append(text);
+    if (edit) f.append(text, hide.label);
     f.append(row, msg);
     card.append(f);
     (edit ? text : pw).focus();
     f.addEventListener('submit', async e => {
       e.preventDefault();
       const t = tidy(text.value);
-      if (!t) { msg.textContent = '내용을 적어주세요.'; return; }
+      if (edit && !t) { msg.textContent = '내용을 적어주세요.'; return; }
+      if (edit && blocked(t)) { msg.textContent = BLOCKED_MSG; return; }
       if (!pw.value) { msg.textContent = '글을 남길 때 정한 비밀번호를 적어주세요.'; pw.focus(); return; }
       go.disabled = true; msg.textContent = '';
       try {
         if (edit) {
-          await b.editMine(n, t, pw.value);
-          card.replaceWith(guest({ ...n, text: t, waiting: true, label: '확인 중', createdAt: new Date() }, b));
-          say('고쳤어요. 확인한 뒤 다시 공개됩니다.', true);
-          notify(b);
+          await b.editMine(n, t, hide.on, pw.value);
+          card.replaceWith(guest({ ...n, text: hide.on ? '' : t, hidden: hide.on }, b));
+          say('고쳤어요.', true);
         } else {
           await b.deleteMine(n, pw.value);
           card.remove();
@@ -100,20 +100,21 @@ function guest(n, b) {
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const f = form.elements, btn = form.querySelector('[type=submit]');
-  const name = f.nick.value.trim(), text = tidy(f.note.value), pw = f.pass.value;
+  const name = f.nick.value.trim(), text = tidy(f.note.value), pw = f.pass.value, hidden = f.hidden.checked;
   if (!name || !text) { say('닉네임과 하고 싶은 말을 모두 적어주세요.'); (name ? f.note : f.nick).focus(); return; }
+  if (blocked(name + ' ' + text)) { say(BLOCKED_MSG); return; }
   if (pw.length < 4) { say('비밀번호를 4자 이상 적어주세요. 나중에 수정하거나 삭제할 때 필요해요.'); f.pass.focus(); return; }
-  const thanks = () => { form.reset(); say('고맙습니다! 확인한 뒤 이곳에 올려드릴게요.', true); };
+  const thanks = () => { form.reset(); say(hidden ? '고맙습니다! 비공개로 남겼어요. 다른 사람에게는 닉네임만 보여요.' : '고맙습니다! 방명록에 올라갔어요.', true); };
   if (f.website.value) { thanks(); return; }          /* 자동 광고 프로그램이 채우는 숨은 칸 */
   btn.disabled = true; say('남기는 중…');
   try {
     const b = await api();
     if (!b.ready) throw new Error('not configured');
-    const id = await b.sendNote(name, text, mini, pw);
+    const { id, no } = await b.sendNote(name, text, mini, hidden, pw);
     thanks();
-    const list = wall.querySelector('.list');      /* 쓴 사람 화면에는 '확인 중'으로 바로 보여줌 */
+    const list = wall.querySelector('.list');
     if (list) {
-      list.prepend(guest({ id, name, text, mini, waiting: true, label: '확인 중', createdAt: new Date() }, b));
+      list.prepend(guest({ id, no, name, text: hidden ? '' : text, mini, hidden, createdAt: new Date() }, b));
       wall.querySelector('.list-msg').textContent = '';
       wall.scrollTop = 0;
     }
@@ -125,7 +126,7 @@ form.addEventListener('submit', async e => {
   btn.disabled = false;
 });
 
-/* 멤버에게 '새 글 도착' 메일. 협업 문의와 같은 메일함을 쓰고, 글 내용은 보내지 않음 */
+/* 라인에 '새 글' 메일. 협업 문의와 같은 메일함을 쓰고, 글 내용은 보내지 않음 */
 async function notify(b) {
   const key = document.querySelector('#inquiryForm [name=access_key]');
   if (!key || !(await b.claimNotify())) return;
@@ -134,9 +135,9 @@ async function notify(b) {
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
     body: JSON.stringify({
       access_key: key.value,
-      subject: '[라인 홈페이지] 새 한 마디가 도착했어요',
+      subject: '[라인 홈페이지] 방명록에 새 글이 올라왔어요',
       from_name: '라인교육연구소 홈페이지',
-      message: '확인하고 공개해 주세요: https://laain.kr/member.html\n(이 알림은 12시간에 한 번만 보냅니다)'
+      message: '확인하고 관리하기: https://laain.kr/member.html\n(이 알림은 12시간에 한 번만 보냅니다)'
     })
   }).catch(() => {});
 }

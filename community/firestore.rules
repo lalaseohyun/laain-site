@@ -14,13 +14,26 @@ service cloud.firestore {
     function isMember() {
       return request.auth != null && memberName() != '';
     }
-    function validNote(fields) {
+    // 방명록 관리자
+    function isAdmin() {
+      return request.auth != null && memberName() == '라라';
+    }
+    // 광고 글 막기: 인터넷 주소나 휴대폰번호가 없어야 함 (community/ui.js 의 blocked 와 같은 기준)
+    function clean(t) {
+      return !t.lower().matches('(?s).*(https?:|www[.]|[.](com|net|org|kr|io|me|gg|ly|xyz|top|shop|site|info|biz|co|cc|tv|vip|link|click|app|store|online|club)([^a-z]|$)|01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4}).*');
+    }
+    function okText(t) {
+      return t is string && t.size() > 0 && t.size() <= 100 && clean(t);
+    }
+    // 비공개 글은 내용이 notes 에 없고 secrets 에 있어야 함
+    function validNote(id) {
       let d = request.resource.data;
-      return d.keys().hasOnly(fields)
-        && d.name is string && d.name.size() > 0 && d.name.size() <= 12
-        && d.text is string && d.text.size() > 0 && d.text.size() <= 100
+      return d.keys().hasOnly(['name', 'text', 'mini', 'no', 'hidden', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 12 && clean(d.name)
         && d.mini is int && d.mini >= 0 && d.mini <= 5
-        && d.createdAt is timestamp;
+        && d.hidden is bool
+        && (d.hidden ? (d.text == '' && existsAfter(at('secrets', id)))
+                     : (okText(d.text) && !existsAfter(at('secrets', id))));
     }
 
     // 방명록 글의 자리들
@@ -56,8 +69,8 @@ service cloud.firestore {
     match /keys/{id} {
       allow create: if request.resource.data.keys().hasOnly(['hash'])
         && request.resource.data.hash is string && request.resource.data.hash.size() == 64
-        && !exists(at('notes', id)) && !exists(at('pending', id)) && existsAfter(at('pending', id));
-      allow delete: if isMember() || (!exists(at('notes', id)) && !exists(at('pending', id)));
+        && !exists(at('notes', id)) && existsAfter(at('notes', id));
+      allow delete: if isAdmin() || !exists(at('notes', id));
     }
     match /proofs/{id} {
       allow create: if request.resource.data.keys().hasOnly(['proof'])
@@ -66,30 +79,36 @@ service cloud.firestore {
       allow delete: if true;
     }
 
-    // 방명록 - 확인 대기: 남기기는 누구나, 보기는 멤버만, 고치기와 삭제는 비밀번호를 아는 사람
-    match /pending/{id} {
-      allow create: if request.resource.data.createdAt == request.time && (
-        // 새 글
-        (validNote(['name', 'text', 'mini', 'createdAt'])
-          && !exists(at('keys', id)) && existsAfter(at('keys', id)))
-        // 공개된 글을 고침: 공개함에서 빠지고 번호는 그대로
-        || (validNote(['name', 'text', 'mini', 'no', 'createdAt']) && proven(id)
-          && request.resource.data.no == get(at('notes', id)).data.no
-          && !existsAfter(at('notes', id))));
-      allow update: if validNote(['name', 'text', 'mini', 'no', 'createdAt']) && proven(id)
-        && request.resource.data.get('no', 0) == resource.data.get('no', 0)
-        && request.resource.data.createdAt == request.time;
-      allow read: if isMember();
-      allow delete: if isMember() || proven(id);
-    }
-
-    // 방명록 - 공개된 글: 읽기는 누구나, 공개는 멤버만, 삭제는 멤버와 비밀번호를 아는 사람
+    // 방명록: 읽기와 남기기는 누구나(바로 공개), 수정과 삭제는 쓴 사람(비밀번호)과 관리자만
     match /notes/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 30;
-      allow create: if isMember() && validNote(['name', 'text', 'mini', 'no', 'createdAt'])
-        && request.resource.data.no is int && request.resource.data.no > 0;
-      allow delete: if isMember() || proven(id);
+      allow create: if validNote(id)
+        && request.resource.data.createdAt == request.time
+        && !exists(at('keys', id)) && existsAfter(at('keys', id))
+        && getAfter(at('meta', 'count')).data.last == id
+        && getAfter(at('meta', 'count')).data.no == request.resource.data.no;
+      allow update: if (isAdmin() || proven(id)) && validNote(id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'hidden']);
+      allow delete: if (isAdmin() || proven(id)) && !existsAfter(at('secrets', id));
+    }
+    // 비공개 글의 내용: 관리자만 읽을 수 있음 (쓴 사람도 다시 볼 수 없고 새로 쓰기만 가능)
+    match /secrets/{id} {
+      allow read: if isAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly(['text'])
+        && okText(request.resource.data.text)
+        && getAfter(at('notes', id)).data.hidden == true
+        && (!exists(at('notes', id)) || isAdmin() || proven(id));
+      allow delete: if isAdmin() || proven(id);
+    }
+    // 방명록 번호: 새 글과 함께일 때만 1씩 올라감
+    match /meta/count {
+      allow get: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['no', 'last'])
+        && request.resource.data.no == (resource == null ? 0 : resource.data.no) + 1
+        && request.resource.data.last is string
+        && !exists(at('notes', request.resource.data.last))
+        && existsAfter(at('notes', request.resource.data.last));
     }
 
     // 새 글 알림 메일을 12시간에 한 번으로 제한
