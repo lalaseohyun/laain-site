@@ -496,11 +496,22 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
 .map-sec .map-note{font-size:13.5px;color:var(--muted);line-height:1.75;margin-top:16px;}
 .map-sec .rp-hint{color:var(--muted);font-size:15px;line-height:1.9;text-align:center;padding:88px 0;}
 .map-sec .for-touch,.map-sec .region-pick{display:none;}
-.map-sec .region-pick{width:100%;font-family:var(--body);font-size:16px;color:var(--primary);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin-bottom:12px;}
+.map-sec .region-pick{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:14px;}
+.map-sec .region-pick button{font-family:var(--body);font-size:13.5px;letter-spacing:-.03em;white-space:nowrap;color:var(--primary);background:var(--surface);border:1px solid var(--border);border-radius:10px;min-height:44px;padding:0 4px;cursor:pointer;}
+.map-sec .region-pick .wide{grid-column:span 2;}
+.map-sec .region-pick button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);font-weight:700;}
+.map-sec .land path.on{fill:#FBE9A6;}
+.map-sec .dot.dim{opacity:.25;}
+.map-sec .rp-city{border-top:1px solid var(--line-soft);}
+.map-sec .rp-city summary{display:flex;justify-content:space-between;align-items:center;list-style:none;cursor:pointer;min-height:48px;font-size:16px;font-weight:700;}
+.map-sec .rp-city summary::-webkit-details-marker{display:none;}
+.map-sec .rp-city summary::after{content:'';width:8px;height:8px;margin-right:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);}
+.map-sec .rp-city[open] summary::after{transform:translateY(2px) rotate(225deg);}
+.map-sec .rp-city .rp-list{padding-bottom:10px;}
 @media(max-width:780px),(hover:none){
   .map-sec .for-mouse{display:none;}
   .map-sec .for-touch{display:inline;}
-  .map-sec .region-pick{display:block;}
+  .map-sec .region-pick{display:grid;}
   .map-sec .region-panel{max-height:460px;min-height:0;}
   .map-sec .rp-hint{padding:26px 0;}
 }
@@ -817,9 +828,9 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
         </div>
       </div>
       <div>
-        <select class="region-pick" id="regionPick" aria-label="지역 고르기"><option value="">지역 고르기</option></select>
+        <div class="region-pick" id="regionPick" role="group" aria-label="시·도 고르기"><!-- 버튼은 regions.js 의 PROVINCES 로 자동 생성 --></div>
         <div class="region-panel" id="regionPanel" aria-live="polite">
-          <p class="rp-hint"><span class="for-mouse">지도의 노란 점에 마우스를 올려보세요.</span><span class="for-touch">지도의 노란 점을 누르거나 위에서 지역을 골라보세요.</span><br>그곳에서 함께한 프로젝트가 나타납니다.</p>
+          <p class="rp-hint"><span class="for-mouse">지도의 노란 점에 마우스를 올려보세요.</span><span class="for-touch">위에서 시·도를 고르거나 지도의 노란 점을 눌러보세요.</span><br>그곳에서 함께한 프로젝트가 나타납니다.</p>
         </div>
       </div>
     </div>
@@ -1023,7 +1034,7 @@ button.cta-btn{border:none;cursor:pointer;font-family:var(--title-m);font-weight
   </div>
 </div>
 
-<script src="regions.js"></script>
+<script src="regions.js?v=20261203"></script>
 <script>
 const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:0.12});
 document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%6*0.06)+'s';io.observe(el);});
@@ -1094,7 +1105,7 @@ function initMap(){
     return '전주';
   }
   function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
-  function showRegion(city){
+  function projectsOf(city){
     var list=[];
     if(window.PROJECTS){
       Object.keys(PROJECTS).forEach(function(cat){
@@ -1104,12 +1115,13 @@ function initMap(){
       });
     }
     function endYear(y){var m=String(y).match(/\d{4}/g);return m?Math.max.apply(null,m.map(Number)):0;}
-    list.sort(function(a,b){return endYear(b.year)-endYear(a.year);});
-    var h='<h3 class="rp-title">'+(SIDO[city]?'<span class="rp-sido">'+SIDO[city]+'</span> · ':'')+city+'</h3>';
+    return list.sort(function(a,b){return endYear(b.year)-endYear(a.year);});
+  }
+  function listHtml(list,compact){
+    var h='';
     if(list.length===0){
       h+='<p class="rp-empty">등록된 사업이 없습니다.</p>';
     }else{
-      var compact=list.length>=10;
       h+='<ul class="rp-list">';
       list.forEach(function(p){
         if(compact){
@@ -1122,25 +1134,52 @@ function initMap(){
       });
       h+='</ul>';
     }
-    PANEL.innerHTML=h;
+    return h;
   }
-  /* 처음에는 아무 지역도 안 보임. 마우스를 올리거나, 누르거나, 목록에서 고르면 보임 */
+  function showRegion(city){
+    var list=projectsOf(city);
+    PANEL.innerHTML='<h3 class="rp-title">'+(SIDO[city]?'<span class="rp-sido">'+SIDO[city]+'</span> · ':'')+city+'</h3>'
+      +listHtml(list,list.length>=10);
+    PANEL.scrollTop=0;
+  }
+  /* 시·도 하나 : 시·군별로 접었다 펴는 목록. 사업이 많은 시·도는 접힌 채로 시작 */
+  function showProvince(pv){
+    var lists=pv.cities.map(projectsOf), total=lists.reduce(function(n,l){return n+l.length;},0);
+    PANEL.innerHTML='<h3 class="rp-title">'+pv.name+'</h3>'+(pv.cities.length===1?listHtml(lists[0],true):
+      pv.cities.map(function(c,i){
+        return '<details class="rp-city"'+(total<=20?' open':'')+'><summary>'+c+'</summary>'+listHtml(lists[i],true)+'</details>';
+      }).join(''));
+    PANEL.scrollTop=0;
+  }
+  /* 처음에는 아무 지역도 안 보임. 마우스를 올리거나, 누르거나, 시·도 버튼(스마트폰)을 고르면 보임 */
   var all=[].slice.call(dotsG.querySelectorAll('.dot')), pick=document.getElementById('regionPick');
+  var svg=dotsG.ownerSVGElement, lands=[].slice.call(svg.querySelectorAll('.land path'));
+  /* 시·도 버튼·땅 색·점 흐리기를 한 번에 맞춤. cities 가 null 이면 땅과 점은 원래대로 */
+  function mark(name,cities){
+    [].forEach.call(pick.children,function(b){b.setAttribute('aria-pressed',b.textContent===name);});
+    var pts=[];
+    all.forEach(function(d){
+      var mine=!!cities&&cities.indexOf(d.dataset.city)>-1;
+      d.classList.remove('active');
+      d.classList.toggle('dim',!!cities&&!mine);
+      if(mine){var p=svg.createSVGPoint(); p.x=+d.firstChild.getAttribute('cx'); p.y=+d.firstChild.getAttribute('cy'); pts.push(p);}
+    });
+    lands.forEach(function(l){l.classList.toggle('on',pts.some(function(p){return l.isPointInFill(p);}));});
+  }
   function activate(g){
     if(g.classList.contains('active')) return;
-    all.forEach(function(d){d.classList.remove('active');});
+    var pv=PROVINCES.filter(function(p){return p.cities.indexOf(g.dataset.city)>-1;})[0];
+    mark(pv&&pv.name,null);
     g.classList.add('active');
     var c=g.firstChild;
     label.setAttribute('x',+c.getAttribute('cx')+Math.max(8,+c.getAttribute('r'))+5);
     label.setAttribute('y',+c.getAttribute('cy')+5);
     label.textContent=g.dataset.city;
-    pick.value=g.dataset.city;
     showRegion(g.dataset.city);
-    PANEL.scrollTop=0;
   }
   all.forEach(function(g){ g.addEventListener('mouseenter',function(){activate(g);}); });
   /* 손가락으로는 작은 점을 맞히기 어려우니, 누른 곳에서 가장 가까운 점을 고름 */
-  dotsG.ownerSVGElement.addEventListener('click',function(e){
+  svg.addEventListener('click',function(e){
     var best=null, min=26;
     all.forEach(function(g){
       var r=g.firstChild.getBoundingClientRect();
@@ -1152,11 +1191,12 @@ function initMap(){
     var over=PANEL.getBoundingClientRect().top-(window.innerHeight-220);
     if(over>0) window.scrollBy({top:over,behavior:'smooth'});
   });
-  all.map(function(g){return g.dataset.city;}).sort(function(a,b){return a.localeCompare(b,'ko');}).forEach(function(c){
-    pick.add(new Option((SIDO[c]?SIDO[c]+' ':'')+c,c));
-  });
-  pick.addEventListener('change',function(){
-    all.forEach(function(g){ if(g.dataset.city===pick.value) activate(g); });
+  PROVINCES.forEach(function(pv){
+    var b=document.createElement('button');
+    b.type='button'; b.textContent=pv.name; b.setAttribute('aria-pressed','false');
+    if(pv.name.length>7) b.className='wide';
+    b.addEventListener('click',function(){ mark(pv.name,pv.cities); label.textContent=''; showProvince(pv); });
+    pick.appendChild(b);
   });
 }
 

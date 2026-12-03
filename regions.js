@@ -55,6 +55,21 @@ const SIDO = {
   '전주':'전북특별자치도',
 };
 
+/* ②-1 스마트폰에서 고르는 시·도 버튼 (이 순서대로 보임) -----------
+   점을 새로 추가하면 그 도시를 여기 해당 시·도에도 넣어 주세요.     */
+const PROVINCES = [
+  { name:'전북특별자치도', cities:['전주','군산','익산','정읍','남원','김제','완주','진안','장수','임실','고창','부안'] },
+  { name:'충청남도',       cities:['천안','보령','아산','논산','당진','홍성'] },
+  { name:'경상남도',       cities:['창원','함안','거창','합천'] },
+  { name:'전남광주통합특별시', cities:['광주','보성','해남'] },   /* 2026.7.1 광주광역시+전라남도 통합 */
+  { name:'경기도',         cities:['화성','여주'] },
+  { name:'강원특별자치도', cities:['정선'] },
+  { name:'서울특별시',     cities:['서울'] },
+  { name:'세종특별자치시', cities:['세종'] },
+  { name:'대전광역시',     cities:['대전'] },
+  { name:'부산광역시',     cities:['부산'] },
+];
+
 /* ③ 발주처 이름 → 도시 매칭 규칙 --------------------------------
    CITY_KEYS : 발주처/사업명에 이 단어가 들어가면 그 도시로 분류
    SPECIAL   : 기관명 등 특수 매칭 (예: '전남대'→'광주')
@@ -69,6 +84,7 @@ const CATLABEL = {livinglab:'리빙랩',workshop:'회의·워크숍',education:'
 if (typeof window !== "undefined") {
   window.REGIONS  = REGIONS;
   window.SIDO     = SIDO;
+  window.PROVINCES= PROVINCES;
   window.CITY_KEYS= CITY_KEYS;
   window.SPECIAL  = SPECIAL;
   window.CATLABEL = CATLABEL;
