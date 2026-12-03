@@ -63,6 +63,10 @@ laain-site/
 
 - 원본은 `assets/focus/원본/`(사이트에는 올라가지 않음), 줄인 사진은 `assets/focus/01.webp`(세로 860px) ~ `05.webp`(840×560)입니다.
 
+## 회사소개서 PDF
+
+- `brochure.html`을 고치고 `node build-brochure.js`를 실행하면 `assets/laain-brochure.pdf`가 새로 만들어집니다(이 두 파일은 내 컴퓨터에만 있음). 수행이력과 지도는 `data.js`, `regions.js`에서 자동으로 들어갑니다.
+
 ## 라인메이트 사진
 
 - 원본은 `assets/mates/원본/`에 넣습니다(사이트에는 올라가지 않음).
