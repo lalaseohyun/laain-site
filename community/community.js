@@ -33,9 +33,12 @@ near(feed, () => start(feed, b => pager({
 })));
 near(form, () => {
   for (const id of ['guestbook', 'visits']) document.getElementById(id).classList.add('pixel');   /* 픽셀 글꼴은 이때 내려받음 */
+  /* 몇 줄인지 바르게 재려고 글꼴을 먼저 받음 (늦으면 2초만 기다림) */
+  const fontReady = Promise.race([document.fonts.load('20px SejongGeulggot', '가').catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
   start(wall, b => pager({
-    box: wall, load: b.listNotes, size: 10, empty: '첫 번째 한 마디를 남겨주세요.',
-    render: (n, list) => list.append(guest(n, b))
+    box: wall, size: matchMedia('(max-width:880px)').matches ? 4 : 6, empty: '첫 번째 한 마디를 남겨주세요.',
+    load: async (...a) => { const r = await b.listNotes(...a); await fontReady; return r; },
+    render: (n, list) => { const c = guest(n, b); list.append(c); clamp(c); }
   }));
 });
 
@@ -61,7 +64,7 @@ function guest(n, b) {
     const go = el('button', 'c-btn small', edit ? '고치기' : '삭제하기');
     const text = el('textarea'), hide = hiddenCheck(n.hidden);
     if (n.hidden) text.placeholder = '비공개 글은 이곳에 다시 보여드리지 않아요. 내용을 새로 적어주세요.';
-    text.maxLength = 100; text.value = n.text; text.setAttribute('aria-label', '고칠 내용');
+    text.maxLength = 200; text.value = n.text; text.setAttribute('aria-label', '고칠 내용');
     pw.type = 'password'; pw.maxLength = 30; pw.placeholder = '비밀번호'; pw.autocomplete = 'off';
     pw.setAttribute('aria-label', '비밀번호');
     msg.setAttribute('role', 'status');
@@ -80,7 +83,8 @@ function guest(n, b) {
       try {
         if (edit) {
           await b.editMine(n, t, hide.on, pw.value);
-          card.replaceWith(guest({ ...n, text: hide.on ? '' : t, hidden: hide.on }, b));
+          const c = guest({ ...n, text: hide.on ? '' : t, hidden: hide.on }, b);
+          card.replaceWith(c); clamp(c);
           say('고쳤어요.', true);
         } else {
           await b.deleteMine(n, pw.value);
@@ -96,6 +100,12 @@ function guest(n, b) {
   }
   return card;
 }
+
+/* 몇 글자 썼는지 */
+const len = document.getElementById('noteLen');
+const count = () => { len.textContent = form.elements.note.value.length + '/200'; };
+form.addEventListener('input', count);
+form.addEventListener('reset', () => setTimeout(count));
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
@@ -114,9 +124,9 @@ form.addEventListener('submit', async e => {
     thanks();
     const list = wall.querySelector('.list');
     if (list) {
-      list.prepend(guest({ id, no, name, text: hidden ? '' : text, mini, hidden, createdAt: new Date() }, b));
+      const c = guest({ id, no, name, text: hidden ? '' : text, mini, hidden, createdAt: new Date() }, b);
+      list.prepend(c); clamp(c);
       wall.querySelector('.list-msg').textContent = '';
-      wall.scrollTop = 0;
     }
     notify(b);
   } catch (err) {

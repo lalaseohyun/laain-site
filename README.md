@@ -50,7 +50,7 @@ laain-site/
 - 멤버를 바꿀 때는 `community/config.js`, `community/firestore.rules`, Firebase 콘솔의 사용자 세 곳을 같이 바꿉니다.
 - 멤버 글쓰기와 시시콜콜의 동그란 사진은 `assets/avatar-*.jpg`(정사각형 240px)입니다. 원본은 `assets/멤버글쓰기사진/`에 있고 사이트에는 올라가지 않습니다. 첫 화면의 큰 멤버 사진은 `assets/member-*.jpg`로 따로입니다.
 - 멤버 로그인은 닉네임 + 휴대폰번호(숫자만)입니다. 번호는 Firebase 콘솔의 비밀번호 칸에만 넣고, 이 폴더에는 적지 마세요.
-- 교육·서비스 후기는 지금 1칸이고, `index.html`의 `후기 넣는 곳`에 직접 적습니다. 더 넣을 때는 `figure` 줄을 복사해서 늘리면 됩니다.
+- 방명록 글은 200자까지이고, 4줄이 넘으면 "더 보기"로 접힙니다. 글자 수를 바꿀 때는 `index.html`, `community/community.js`, `community/member.js`의 200과 `community/firestore.rules`의 200을 같이 바꾸고, 규칙은 Firebase 콘솔에도 다시 게시합니다.
 - 방명록 손님은 글을 남길 때 정한 비밀번호로 수정·삭제합니다. 글은 바로 공개되고, 비공개 글의 내용은 멤버만 봅니다. 인터넷 주소나 휴대폰번호가 있는 글은 받지 않습니다.
 - 방문객 수(오늘·누적)는 방명록 제목 옆에 나옵니다. 들어올 때마다 1씩 올라가고, 새로고침은 세지 않습니다.
 - 방명록 캐릭터는 `community/mini.js`, 글꼴은 Galmuri14(무료, OFL)입니다.

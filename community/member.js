@@ -159,7 +159,7 @@ function showNotes() {
 function editNote(card, n) {
   if (card.querySelector('.note-edit')) return;
   const box = el('div', 'note-edit'), t = el('textarea', 'c-input'), hide = hiddenCheck(n.hidden), row = el('div', 'gb-actions');
-  t.maxLength = 100; t.value = n.text; t.setAttribute('aria-label', '고칠 내용');
+  t.maxLength = 200; t.value = n.text; t.setAttribute('aria-label', '고칠 내용');
   row.append(
     button('저장', 'c-btn small', btn => {
       const text = tidy(t.value);

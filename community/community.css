@@ -31,7 +31,10 @@
 .gb-body{display:flex;gap:14px;padding:13px 4px 4px;}
 .gb-pic{flex:none;width:92px;height:96px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);}
 .gb-pic svg{display:block;width:72px;}
-.gb-text{flex:1;min-width:0;font-size:20px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;}
+.gb-say{flex:1;min-width:0;}
+.gb-say .text-btn{padding:4px 0;}
+.gb-text{font-size:20px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;}
+.gb-text.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;}
 .gb-text.locked{color:var(--muted);}
 .gb-lock{font-size:13px;color:var(--muted);border:1px solid #D9C79E;padding:0 6px;}
 .gb-hide{display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;cursor:pointer;}

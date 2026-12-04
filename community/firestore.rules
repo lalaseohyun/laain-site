@@ -23,7 +23,7 @@ service cloud.firestore {
       return !t.lower().matches('(?s).*(https?:|www[.]|[.](com|net|org|kr|io|me|gg|ly|xyz|top|shop|site|info|biz|co|cc|tv|vip|link|click|app|store|online|club)([^a-z]|$)|01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4}).*');
     }
     function okText(t) {
-      return t is string && t.size() > 0 && t.size() <= 100 && clean(t);
+      return t is string && t.size() > 0 && t.size() <= 200 && clean(t);
     }
     // 비공개 글은 내용이 notes 에 없고 secrets 에 있어야 함
     function validNote(id) {

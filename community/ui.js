@@ -45,11 +45,12 @@ export function postCard(p, ...actions) {
   }
   return card;
 }
-/* 글이 길면 5줄까지만 보이고 '더 보기' (화면에 붙인 뒤에 불러야 함) */
+/* 글이 길면 몇 줄만 보이고 '더 보기': 시시콜콜 5줄, 방명록 4줄 (화면에 붙인 뒤에 불러야 함).
+   방명록은 딱 한 줄만 넘칠 때는 접지 않음 */
 export function clamp(card) {
-  const t = card.querySelector('.post-text');
+  const t = card.querySelector('.post-text,.gb-text'), spare = t.matches('.gb-text') ? parseFloat(getComputedStyle(t).lineHeight) : 0;
   t.classList.add('clamp');
-  if (t.scrollHeight <= t.clientHeight + 2) { t.classList.remove('clamp'); return; }
+  if (t.scrollHeight <= t.clientHeight + spare + 2) { t.classList.remove('clamp'); return; }
   t.after(button('더 보기', 'text-btn', b => { t.classList.remove('clamp'); b.remove(); }));
 }
 export const tidy = t => t.trim().replace(/\s*\n\s*/g, '\n');
@@ -72,7 +73,9 @@ export function guestCard(n, ...actions) {
   pic.append(miniSvg(n.mini));
   const locked = n.hidden && !n.text;
   if (n.hidden) bar.append(el('span', 'gb-lock', '비공개'));
-  body.append(pic, el('p', locked ? 'gb-text locked' : 'gb-text', locked ? '비공개 글입니다.' : n.text));
+  const say = el('div', 'gb-say');
+  say.append(el('p', locked ? 'gb-text locked' : 'gb-text', locked ? '비공개 글입니다.' : n.text));
+  body.append(pic, say);
   c.append(bar, body);
   if (actions.length) {
     const row = el('div', 'gb-actions');
