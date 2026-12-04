@@ -3,7 +3,7 @@ import { firebaseConfig, MEMBERS } from './config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {
   getFirestore, collection, doc, query, orderBy, limit, startAfter,
-  getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp
+  getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp, increment
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-lite.js';
 
 export const ready = !!firebaseConfig.projectId;
@@ -80,6 +80,9 @@ export async function visits(add) {
     return v;
   });
 }
+/* 하트: 더하거나(on) 되돌리기 */
+export const heart = (id, on) => updateDoc(doc(db, 'notes', id), { hearts: increment(on ? 1 : -1) });
+
 function change(b, n, text, hidden) {
   b.update(doc(db, 'notes', n.id), { text: hidden ? '' : text, hidden });
   if (hidden) b.set(doc(db, 'secrets', n.id), { text });

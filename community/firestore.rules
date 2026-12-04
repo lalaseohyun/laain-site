@@ -28,7 +28,7 @@ service cloud.firestore {
     // 비공개 글은 내용이 notes 에 없고 secrets 에 있어야 함
     function validNote(id) {
       let d = request.resource.data;
-      return d.keys().hasOnly(['name', 'text', 'mini', 'no', 'hidden', 'createdAt'])
+      return d.keys().hasOnly(['name', 'text', 'mini', 'no', 'hidden', 'createdAt', 'hearts'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 12 && clean(d.name)
         && d.mini is int && d.mini >= 0 && d.mini <= 5
         && d.hidden is bool
@@ -81,13 +81,23 @@ service cloud.firestore {
 
     // 방명록: 읽기와 남기기는 누구나(바로 공개), 수정과 삭제는 쓴 사람(비밀번호)과 관리자만
     match /notes/{id} {
+      // 하트: 누구나 공개 글에 한 번에 1개씩 더하거나 되돌림. 다른 것은 못 바꿈
+      function heartOnly() {
+        let was = resource.data.get('hearts', 0);
+        let now = request.resource.data.hearts;
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hearts'])
+          && now is int && now >= 0 && (now == was + 1 || now == was - 1)
+          && resource.data.hidden == false;
+      }
       allow get: if true;
       allow list: if request.query.limit <= 30;
       allow create: if validNote(id)
+        && !('hearts' in request.resource.data)
         && request.resource.data.createdAt == request.time
         && !exists(at('keys', id)) && existsAfter(at('keys', id))
         && getAfter(at('meta', 'count')).data.last == id
         && getAfter(at('meta', 'count')).data.no == request.resource.data.no;
+      allow update: if heartOnly();
       allow update: if (isAdmin() || proven(id)) && validNote(id)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'hidden']);
       allow delete: if (isAdmin() || proven(id)) && !existsAfter(at('secrets', id));

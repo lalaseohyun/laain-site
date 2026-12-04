@@ -89,6 +89,21 @@ export const MINIS = [
 ];
 
 const NS = 'http://www.w3.org/2000/svg';
+/* 픽셀 하트: # 테두리 · x 속 (색은 community.css 의 .gb-heart) */
+const HEART = ['.##...##.', '#xx#.#xx#', '#xxx#xxx#', '#xxxxxxx#', '.#xxxxx#.', '..#xxx#..', '...#x#...', '....#....'];
+export function heartSvg() {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 9 8');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const c of 'x#') {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('class', c === 'x' ? 'in' : 'line');
+    p.setAttribute('d', HEART.flatMap((r, y) => [...r].map((v, x) => v === c ? `M${x} ${y}h1v1h-1z` : '')).join(''));
+    svg.append(p);
+  }
+  return svg;
+}
 export function miniSvg(i) {
   const m = MINIS[i] || MINIS[0], paths = {};
   const at = (x, y) => { const c = (m.rows[y] || '')[x]; return c && c !== '.' ? c : ''; };

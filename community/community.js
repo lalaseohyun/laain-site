@@ -1,6 +1,6 @@
 /* 메인 페이지: 라인 시시콜콜(읽기) + 라인에게 한 마디(쓰기·읽기) */
 import { el, button, pager, postCard, clamp, guestCard, tidy, blocked, BLOCKED_MSG, hiddenCheck } from './ui.js';
-import { MINIS, miniSvg } from './mini.js';
+import { MINIS, miniSvg, heartSvg } from './mini.js';
 
 const feed = document.getElementById('feed');
 const wall = document.getElementById('noteWall');
@@ -54,9 +54,41 @@ pick(0);
 
 const say = (t, ok) => { status.textContent = t; status.classList.toggle('ok', !!ok); };
 
+/* 하트: 로그인이 없어서 누른 글은 이 기기(브라우저)에 적어두고, 다시 누르면 취소 */
+const KEY = 'laain-hearts';
+let mine = new Set();
+try { mine = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) {}
+function heartButton(n, b) {
+  const num = el('span'), h = el('button', 'gb-heart');
+  h.type = 'button';
+  h.append(heartSvg(), num);
+  const show = () => {
+    const on = mine.has(n.id), c = Math.max(n.hearts || 0, on ? 1 : 0);
+    num.textContent = c || '';
+    h.setAttribute('aria-pressed', on);
+    h.setAttribute('aria-label', `${n.name}님의 글에 하트${c ? ' ' + c + '개' : ''}`);
+  };
+  const flip = on => {
+    on ? mine.add(n.id) : mine.delete(n.id);
+    n.hearts = Math.max((n.hearts || 0) + (on ? 1 : -1), 0);
+    show();
+  };
+  h.addEventListener('click', async () => {
+    const on = !mine.has(n.id);
+    h.disabled = true; flip(on);
+    try {
+      await b.heart(n.id, on);
+      try { localStorage.setItem(KEY, JSON.stringify([...mine])); } catch (e) {}
+    } catch (e) { console.error(e); flip(!on); }
+    h.disabled = false;
+  });
+  show();
+  return h;
+}
+
 /* 방명록 글 + 쓴 사람이 비밀번호로 수정·삭제 */
 function guest(n, b) {
-  const card = guestCard(n, button('수정', 'text-btn', () => open(true)), button('삭제', 'text-btn', () => open(false)));
+  const card = guestCard(n, ...(n.hidden ? [] : [heartButton(n, b)]), button('수정', 'text-btn', () => open(true)), button('삭제', 'text-btn', () => open(false)));
   function open(edit) {
     const old = card.querySelector('.gb-own');
     if (old) old.remove();
